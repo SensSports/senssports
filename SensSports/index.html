@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sens Sports</title>
+
+    <style>
+      
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #07172e;
+            color: white;
+        }
+
+        header {
+            background: #102746;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        .logo span {
+            color: #ff7900;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 75px 20px;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+        }
+
+        .hero p {
+            color: #bdc9d8;
+        }
+
+        .button {
+            display: inline-block;
+            background: #ff7900;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .categories {
+            padding: 25px 15px;
+        }
+
+        .category {
+            background: #102746;
+            padding: 20px;
+            margin: 12px 0;
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #102746;
+        }
+        
+.products {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.product {
+    background: #102746;
+    border-radius: 12px;
+    padding: 10px;
+    overflow: hidden;
+}
+
+.product img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product h3 {
+    font-size: 15px;
+}
+
+.product p {
+    font-size: 12px;
+    color: #bdc9d8;
+}
+
+.product .button {
+    padding: 10px;
+    font-size: 12px;
+}
+
+.product {
+    display: flex;
+    flex-direction: column;
+}
+
+.product .button {
+    align-self: flex-start;
+    margin-top: 12px;
+}
+
+.product strong {
+    font-size: 18px;
+    margin-top: 12px;
+}
+
+.product img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
+.catalog-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.catalog-controls input,
+.catalog-controls select {
+    width: 100%;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #304968;
+    background: #102746;
+    color: white;
+    font-size: 16px;
+}
+
+.catalog-controls input::placeholder {
+    color: #bdc9d8;
+}
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        SENS <span>SPORTS</span>
+    </div>
+    <p>Спортивная одежда</p>
+</header>
+
+<section class="hero">
+    <h1>Форма для победителей</h1>
+
+    <p>
+        Создаём спортивную одежду
+        для команд и организаций.
+    </p>
+
+    <a href="#catalog" class="button">
+        Смотреть каталог
+    </a>
+</section>
+
+<section class="categories" id="catalog">
+    <h2>КАТАЛОГ SENS SPORTS</h2>
+
+<div class="catalog-controls">
+
+    <input
+        type="search"
+        id="searchInput"
+        placeholder="Найти товар..."
+    >
+
+    <select id="categoryFilter">
+        <option value="Все">Все категории</option>
+        <option value="Спортивные костюмы">
+            Спортивные костюмы
+        </option>
+        <option value="Футболки и поло">
+            Футболки и поло
+        </option>
+        <option value="Спортивные штаны">
+            Спортивные штаны
+        </option>
+        <option value="Индивидуальный дизайн">
+            Индивидуальный дизайн
+        </option>
+    </select>
+
+</div>
+
+    <div class="products" id="products">
+        <p>Загрузка товаров...</p>
+    </div>
+</section>
+
+</>
+
+<footer>
+    <h3>SENS SPORTS</h3>
+
+    <a class="button"
+       href="https://wa.me/77056536353">
+       WhatsApp 1
+    </a>
+
+    <a class="button"
+       href="https://wa.me/77470513225">
+       WhatsApp 2
+    </a>
+
+    <p>© 2026 Sens Sports</p>
+</footer>
+
+<script>
+
+const products = JSON.parse(
+    localStorage.getItem("sensProducts") || "[]"
+);
+
+const container = document.getElementById("products");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+
+function showProducts() {
+    
+    const search = searchInput.value.toLowerCase().trim();
+    const category = categoryFilter.value;
+
+    const filtered = products.filter(function(p) {
+        const matchesName = p.name.toLowerCase().includes(search);
+        const matchesCategory =
+            category === "Все" || p.category === category;
+
+        return matchesName && matchesCategory;
+    });
+
+    container.innerHTML = "";
+
+    if (filtered.length === 0) {
+        container.textContent = "Товары не найдены";
+        return;
+    }
+
+    filtered.forEach(function(p) {
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const img = document.createElement("img");
+        img.src = p.photo;
+        img.alt = p.name;
+
+        const name = document.createElement("h3");
+        name.textContent = p.name;
+
+        const categoryText = document.createElement("p");
+        categoryText.textContent = p.category;
+
+        const price = document.createElement("strong");
+        price.textContent =
+            Number(p.price).toLocaleString("ru-RU") + " ₸";
+
+        const button = document.createElement("a");
+        button.className = "button";
+        button.textContent = "Заказать";
+        button.href = "https://wa.me/77056536353";
+
+        
+
+const details = document.createElement("button");
+details.type = "button";
+details.className = "button";
+details.textContent = "Подробнее";
+
+details.onclick = function() {
+    localStorage.setItem(
+        "sensSelectedProduct",
+        JSON.stringify(p)
+    );
+
+    window.location.href = "./product.html";
+};
+
+
+card.append(
+    img,
+    name,
+    categoryText,
+    price,
+    details,
+    button
+);
+
+        container.appendChild(card);
+    });
+}
+
+searchInput.addEventListener("input", showProducts);
+categoryFilter.addEventListener("change", showProducts);
+
+showProducts();
+</script>
+</body>
+</html>

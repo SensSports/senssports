@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sens Sports — Товар</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #07172e;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #102746;
+    padding: 20px;
+    text-align: center;
+}
+
+header h2 {
+    color: #ff7900;
+    margin: 0;
+}
+
+.container {
+    padding: 20px;
+    max-width: 600px;
+    margin: auto;
+}
+
+.product-image {
+    width: 100%;
+    height: 350px;
+    object-fit: contain;
+    background: #102746;
+    border-radius: 15px;
+}
+
+h1 {
+    font-size: 27px;
+}
+
+.category {
+    color: #aebed2;
+}
+
+.price {
+    color: #ff7900;
+    font-size: 27px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.description {
+    line-height: 1.6;
+    color: #d0dbea;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    border: none;
+    border-radius: 10px;
+    background: #ff7900;
+    color: white;
+    font-size: 18px;
+    margin-top: 12px;
+}
+
+.back {
+    background: #203c60;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #102746;
+    color: #aebed2;
+}
+  
+select {
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    border: 1px solid #304968;
+    background: #102746;
+    color: white;
+    font-size: 17px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>SENS SPORTS</h2>
+</header>
+
+<div class="container">
+
+    <div id="productDetails">
+        Загрузка товара...
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Sens Sports
+</footer>
+
+<script>
+
+const product = JSON.parse(
+    localStorage.getItem("sensSelectedProduct") || "null"
+);
+
+const container = document.getElementById("productDetails");
+
+if (!product) {
+
+    container.textContent = "Товар не найден.";
+
+} else {
+
+    const img = document.createElement("img");
+    img.className = "product-image";
+    img.src = product.photo;
+    img.alt = product.name;
+
+    const name = document.createElement("h1");
+    name.textContent = product.name;
+
+    const category = document.createElement("p");
+    category.className = "category";
+    category.textContent = product.category;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent =
+        Number(product.price).toLocaleString("ru-RU") + " ₸";
+
+    const description = document.createElement("p");
+    description.className = "description";
+    description.textContent =
+        product.description || "Качественная спортивная одежда Sens Sports.";
+
+    
+const sizeLabel = document.createElement("h3");
+sizeLabel.textContent = "Выберите размер";
+
+const size = document.createElement("select");
+
+["40", "42", "44", "46", "48", "50", "52", "54", "56", "58", "60", "62", "64", "66"].forEach(function(value) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    size.appendChild(option);
+});
+
+const colorLabel = document.createElement("h3");
+colorLabel.textContent = "Выберите цвет";
+
+const color = document.createElement("select");
+
+["Темно-синий", "Черный", "Белый", "Зеленый", "Бордовый", "Бирюзовый", "Оранжевый"].forEach(function(value) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    color.appendChild(option);
+});
+
+const order = document.createElement("button");
+order.textContent = "Заказать через WhatsApp";
+
+order.onclick = function() {
+    const message =
+        "Здравствуйте! Хочу заказать:\n" +
+        "Товар: " + product.name + "\n" +
+        "Цена: " + product.price + " ₸\n" +
+        "Размер: " + size.value + "\n" +
+        "Цвет: " + color.value;
+
+    const url =
+        "https://wa.me/77056536353?text=" +
+        encodeURIComponent(message);
+
+    
+window.open(url, "_blank");
+
+};
+
+const back = document.createElement("button");
+back.className = "back";
+back.textContent = "Вернуться в каталог";
+
+back.onclick = function() {
+    window.location.href = "index.html";
+};
+
+container.append(
+    img,
+    name,
+    category,
+    price,
+    description,
+    sizeLabel,
+    size,
+    colorLabel,
+    color,
+    order,
+    back
+);
+}
+</script>
+
+</body>
+</html>
