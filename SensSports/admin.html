@@ -6,19 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sens Sports Admin</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 body {
     background: #07172e;
     color: white;
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     padding: 20px;
+    max-width: 650px;
+    margin: auto;
 }
-
-h1 {
-    color: #ff7900;
-    text-align: center;
-}
-
+h1 { color: #ff7900; text-align: center; }
 input, textarea, select {
     width: 100%;
     padding: 14px;
@@ -27,7 +26,6 @@ input, textarea, select {
     border-radius: 7px;
     border: none;
 }
-
 button {
     background: #ff7900;
     color: white;
@@ -36,128 +34,266 @@ button {
     border-radius: 7px;
     width: 100%;
     margin-top: 10px;
+    cursor: pointer;
 }
-
+.secondary { background: #244365; }
 .product {
     background: #102746;
     padding: 12px;
     margin-top: 15px;
     border-radius: 10px;
 }
-
 .product img {
     width: 100%;
-    max-height: 180px;
-    object-fit: cover;
+    max-height: 220px;
+    object-fit: contain;
 }
+.hidden { display: none; }
+#message { color: #ffb36b; }
 </style>
 </head>
 
 <body>
 
 <h1>SENS SPORTS</h1>
-<h2>Панель администратора</h2>
 
-<input id="name" placeholder="Название товара">
+<section id="login">
+    <h2>Вход администратора</h2>
+    <input id="email" type="email" placeholder="Электронная почта">
+    <input id="password" type="password" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
+</section>
 
-<select id="category">
-<option>Спортивные костюмы</option>
-<option>Футболки и поло</option>
-<option>Спортивные штаны</option>
-<option>Индивидуальный дизайн</option>
-</select>
+<section id="panel" class="hidden">
+    <h2>Добавить товар</h2>
 
-<input id="price" type="number" placeholder="Цена в тенге">
+    <input id="name" placeholder="Название товара">
 
-<input id="photo" type="file" accept="image/*">
+    <select id="category">
+        <option>Спортивные костюмы</option>
+        <option>Футболки и поло</option>
+        <option>Спортивные штаны</option>
+        <option>Индивидуальный дизайн</option>
+    </select>
 
-<textarea id="description"
-placeholder="Описание товара"></textarea>
+    <input id="price" type="number" min="0" placeholder="Цена в тенге">
 
-<button onclick="addProduct()">
-Добавить товар
-</button>
+    <input id="photo" type="file" accept="image/*">
 
-<h2>Мои товары</h2>
-<div id="products"></div>
+    <textarea id="description"
+        placeholder="Описание товара"></textarea>
+
+    <button onclick="addProduct()">Добавить товар</button>
+    <button class="secondary" onclick="logout()">Выйти</button>
+
+    <p id="message"></p>
+
+    <h2>Мои товары</h2>
+    <div id="products"></div>
+</section>
 
 <script>
-let products = JSON.parse(
-    localStorage.getItem("sensProducts") || "[]"
+const supabaseClient = window.supabase.createClient(
+    "https://mvstlaxxmfesutkpfdkw.supabase.co/rest/v1/",
+    "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg"
 );
 
-function save() {
-    localStorage.setItem(
-        "sensProducts",
-        JSON.stringify(products)
-    );
-}
+const loginSection = document.getElementById("login");
+const panel = document.getElementById("panel");
+const message = document.getElementById("message");
 
-function render() {
-    document.getElementById("products").innerHTML =
-        products.map((p, i) => `
-        <div class="product">
-            <img src="${p.photo}">
-            <h3>${p.name}</h3>
-            <p>${p.category}</p>
-            <p>${p.price} ₸</p>
-            <p>${p.description}</p>
-            <button onclick="deleteProduct(${i})">
-                Удалить
-            </button>
-        </div>
-        `).join("");
-}
+async function login() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
 
-function addProduct() {
-    const file = document.getElementById("photo").files[0];
+    const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+    });
 
-    const name = document.getElementById("name").value.trim();
-    const price = document.getElementById("price").value;
-    const description =
-        document.getElementById("description").value;
-
-    if (!name || !file) {
-        alert("Добавь название и фотографию!");
+    if (error) {
+        alert("Ошибка входа: " + error.message);
         return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = function(e) {
-        products.push({
-            name,
-            category: document.getElementById("category").value,
-            price,
-            photo: e.target.result,
-            description
-        });
-
-        save();
-        render();
-
-        document.getElementById("name").value = "";
-        document.getElementById("price").value = "";
-        document.getElementById("photo").value = "";
-        document.getElementById("description").value = "";
-
-        alert("Товар добавлен!");
-    };
-
-    reader.readAsDataURL(file);
+    await checkSession();
 }
 
-function deleteProduct(i) {
-    if (confirm("Удалить товар?")) {
-        products.splice(i, 1);
-        save();
-        render();
+async function logout() {
+    await supabaseClient.auth.signOut();
+    await checkSession();
+}
+
+async function checkSession() {
+    const { data } = await supabaseClient.auth.getSession();
+
+    const session = data.session;
+
+    loginSection.classList.toggle("hidden", !!session);
+    panel.classList.toggle("hidden", !session);
+
+    if (session) {
+        await loadProducts();
     }
 }
 
-render();
+async function loadProducts() {
+    message.textContent = "Загрузка товаров...";
+
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        message.textContent = "Ошибка: " + error.message;
+        return;
+    }
+
+    renderProducts(data || []);
+    message.textContent = "";
+}
+
+function renderProducts(products) {
+    const container = document.getElementById("products");
+    container.innerHTML = "";
+
+    products.forEach(function(p) {
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const img = document.createElement("img");
+        img.src = p.image_url || "";
+        img.alt = p.name;
+
+        const title = document.createElement("h3");
+        title.textContent = p.name;
+
+        const category = document.createElement("p");
+        category.textContent = p.category;
+
+        const price = document.createElement("p");
+        price.textContent = Number(p.price).toLocaleString("ru-RU") + " ₸";
+
+        const description = document.createElement("p");
+        description.textContent = p.description || "";
+
+        const del = document.createElement("button");
+        del.textContent = "Удалить";
+        del.onclick = function() {
+            deleteProduct(p);
+        };
+
+        card.append(img, title, category, price, description, del);
+        container.appendChild(card);
+    });
+}
+
+async function addProduct() {
+    const name = document.getElementById("name").value.trim();
+    const category = document.getElementById("category").value;
+    const price = Number(document.getElementById("price").value);
+    const description = document.getElementById("description").value.trim();
+    const file = document.getElementById("photo").files[0];
+
+    if (!name || !file || !price || price < 0) {
+        alert("Заполни название, цену и выбери фотографию.");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("Выбери файл изображения.");
+        return;
+    }
+
+    message.textContent = "Загрузка фотографии...";
+
+    const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g, "");
+    const filePath = Date.now() + "-" + crypto.randomUUID() + "." + extension;
+
+    const { error: uploadError } = await supabaseClient.storage
+        .from("product-images")
+        .upload(filePath, file, {
+            contentType: file.type,
+            upsert: false
+        });
+
+    if (uploadError) {
+        message.textContent = "Ошибка фотографии: " + uploadError.message;
+        return;
+    }
+
+    const { data: imageData } = supabaseClient.storage
+        .from("product-images")
+        .getPublicUrl(filePath);
+
+    const { error: insertError } = await supabaseClient
+        .from("products")
+        .insert([{
+            name: name,
+            category: category,
+            price: price,
+            description: description,
+            image_url: imageData.publicUrl
+        }]);
+
+    if (insertError) {
+        await supabaseClient.storage
+            .from("product-images")
+            .remove([filePath]);
+
+        message.textContent = "Ошибка сохранения: " + insertError.message;
+        return;
+    }
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("photo").value = "";
+    document.getElementById("description").value = "";
+
+    message.textContent = "Товар успешно добавлен!";
+    await loadProducts();
+}
+
+async function deleteProduct(product) {
+    if (!confirm("Удалить товар " + product.name + "?")) return;
+
+    const { error } = await supabaseClient
+        .from("products")
+        .delete()
+        .eq("id", product.id);
+
+    if (error) {
+        message.textContent = "Ошибка удаления: " + error.message;
+        return;
+    }
+
+    const marker = "/storage/v1/object/public/product-images/";
+    const imageUrl = product.image_url || "";
+    const position = imageUrl.indexOf(marker);
+
+    if (position !== -1) {
+        const filePath = decodeURIComponent(
+            imageUrl.substring(position + marker.length)
+        );
+
+        await supabaseClient.storage
+            .from("product-images")
+            .remove([filePath]);
+    }
+
+    message.textContent = "Товар удалён.";
+    await loadProducts();
+}
+
+supabaseClient.auth.onAuthStateChange(function() {
+    setTimeout(checkSession, 0);
+});
+
+checkSession();
 </script>
 
 </body>
 </html>
+>
     
