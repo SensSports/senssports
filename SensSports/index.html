@@ -229,14 +229,37 @@
 
 <script>
 
-const products = JSON.parse(
-    localStorage.getItem("sensProducts") || "[]"
+let products = [];
+const supabaseClient = window.supabase.createClient(
+    "https://mvstlaxxmfesutkpfdkw.supabase.co/rest/v1/",
+    "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg"
 );
-
 const container = document.getElementById("products");
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 
+async function loadProducts() {
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error("Ошибка загрузки товаров:", error);
+        container.textContent = "Не удалось загрузить товары";
+        return;
+    }
+
+    products = data.map(function(p) {
+        return {
+            ...p,
+            photo: p.image_url || ""
+        };
+    });
+
+    showProducts();
+}
+    
 function showProducts() {
     
     const search = searchInput.value.toLowerCase().trim();
@@ -313,7 +336,8 @@ card.append(
 searchInput.addEventListener("input", showProducts);
 categoryFilter.addEventListener("change", showProducts);
 
-showProducts();
+loadProducts();
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </script>
 </body>
 </html>
