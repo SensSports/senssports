@@ -188,15 +188,16 @@ function renderProducts(products) {
         container.appendChild(card);
     });
 }
-
+    
 async function addProduct() {
     const name = document.getElementById("name").value.trim();
     const category = document.getElementById("category").value;
-    const price = Number(document.getElementById("price").value);
+    const priceValue = document.getElementById("price").value;
+    const price = Number(priceValue);
     const description = document.getElementById("description").value.trim();
     const file = document.getElementById("photo").files[0];
 
-    if (!name || !file || !price || price < 0) {
+    if (!name || !priceValue || !Number.isFinite(price) || price < 0 || !file) {
         alert("Заполни название, цену и выбери фотографию.");
         return;
     }
@@ -208,24 +209,31 @@ async function addProduct() {
 
     message.textContent = "Загрузка фотографии...";
 
-    const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g, "");
+    const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g, "") || "jpg";
     const filePath = Date.now() + "-" + crypto.randomUUID() + "." + extension;
 
-    const { error: uploadError } = await supabaseClient.storage
-        .from("product-images")
-        .upload(filePath, file, {
-            contentType: file.type,
-            upsert: false
-        });
+    const { data: uploadedFile, error: uploadError } =
+        await supabaseClient.storage
+            .from("product-images")
+            .upload(filePath, file, {
+                contentType: file.type,
+                upsert: false
+            });
 
     if (uploadError) {
+        console.error("Storage error:", uploadError);
         message.textContent = "Ошибка фотографии: " + uploadError.message;
         return;
     }
 
-    const { data: imageData } = supabaseClient.storage
-        .from("product-images")
-        .getPublicUrl(filePath);
+    const { data: publicUrlData } =
+        supabaseClient.storage
+            .from("product-images")
+            .getPublicUrl(uploadedFile.path);
+
+    const photoUrl = publicUrlData.publicUrl;
+
+    message.textContent = "Сохранение товара...";
 
     const { error: insertError } = await supabaseClient
         .from("products")
@@ -234,13 +242,13 @@ async function addProduct() {
             category: category,
             price: price,
             description: description,
-            image_url: imageData.publicUrl
+            image_url: photoUrl
         }]);
 
     if (insertError) {
         await supabaseClient.storage
             .from("product-images")
-            .remove([filePath]);
+            .remove([uploadedFile.path]);
 
         message.textContent = "Ошибка сохранения: " + insertError.message;
         return;
@@ -252,6 +260,7 @@ async function addProduct() {
     document.getElementById("description").value = "";
 
     message.textContent = "Товар успешно добавлен!";
+
     await loadProducts();
 }
 
