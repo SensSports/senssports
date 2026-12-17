@@ -133,7 +133,7 @@ if (!product) {
 
     const img = document.createElement("img");
     img.className = "product-image";
-    img.src = product.photo;
+    img.src = product.image_url || product.photo || "";
     img.alt = product.name;
 
     const name = document.createElement("h1");
@@ -194,7 +194,7 @@ order.onclick = function() {
         encodeURIComponent(message);
 
     
-window.open(url, "_blank");
+window.open(url, "_blank", "noopener,noreferrer");
 
 };
 
