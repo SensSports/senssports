@@ -5,10 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sens Sports Admin</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
     background: #07172e;
     color: white;
@@ -17,7 +18,9 @@ body {
     max-width: 650px;
     margin: auto;
 }
+
 h1 { color: #ff7900; text-align: center; }
+
 input, textarea, select {
     width: 100%;
     padding: 14px;
@@ -26,6 +29,7 @@ input, textarea, select {
     border-radius: 7px;
     border: none;
 }
+
 button {
     background: #ff7900;
     color: white;
@@ -36,20 +40,33 @@ button {
     margin-top: 10px;
     cursor: pointer;
 }
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .secondary { background: #244365; }
+
 .product {
     background: #102746;
     padding: 12px;
     margin-top: 15px;
     border-radius: 10px;
 }
+
 .product img {
     width: 100%;
     max-height: 220px;
     object-fit: contain;
 }
+
 .hidden { display: none; }
-#message { color: #ffb36b; }
+
+#message {
+    color: #ffb36b;
+    overflow-wrap: anywhere;
+}
 </style>
 </head>
 
@@ -61,7 +78,7 @@ button {
     <h2>Вход администратора</h2>
     <input id="email" type="email" placeholder="Электронная почта">
     <input id="password" type="password" placeholder="Пароль">
-    <button onclick="login()">Войти</button>
+    <button id="loginButton" onclick="login()">Войти</button>
 </section>
 
 <section id="panel" class="hidden">
@@ -76,14 +93,18 @@ button {
         <option>Индивидуальный дизайн</option>
     </select>
 
-    <input id="price" type="number" min="0" placeholder="Цена в тенге">
+    <input id="price" type="number" min="0" step="1"
+           placeholder="Цена в тенге">
 
     <input id="photo" type="file" accept="image/*">
 
     <textarea id="description"
-        placeholder="Описание товара"></textarea>
+              placeholder="Описание товара"></textarea>
 
-    <button onclick="addProduct()">Добавить товар</button>
+    <button id="addButton" onclick="addProduct()">
+        Добавить товар
+    </button>
+
     <button class="secondary" onclick="logout()">Выйти</button>
 
     <p id="message"></p>
@@ -93,39 +114,67 @@ button {
 </section>
 
 <script>
+const SUPABASE_URL = "https://mvstlaxxmfesutkpfdkw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg";
+const BUCKET = "product-images";
+
 const supabaseClient = window.supabase.createClient(
-    "https://mvstlaxxmfesutkpfdkw.supabase.co",
-    "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg"
+    SUPABASE_URL,
+    SUPABASE_KEY
 );
 
 const loginSection = document.getElementById("login");
 const panel = document.getElementById("panel");
 const message = document.getElementById("message");
 
+let busy = false;
+
 async function login() {
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
 
-    const { error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-    });
+    if (!email || !password) {
+        alert("Введи почту и пароль.");
+        return;
+    }
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+
+    try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        await checkSession();
+    } catch (error) {
+        alert("Ошибка входа: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
 
     if (error) {
-        alert("Ошибка входа: " + error.message);
+        message.textContent = "Ошибка выхода: " + error.message;
         return;
     }
 
     await checkSession();
 }
 
-async function logout() {
-    await supabaseClient.auth.signOut();
-    await checkSession();
-}
-
 async function checkSession() {
-    const { data } = await supabaseClient.auth.getSession();
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
 
     const session = data.session;
 
@@ -134,6 +183,8 @@ async function checkSession() {
 
     if (session) {
         await loadProducts();
+    } else {
+        document.getElementById("products").innerHTML = "";
     }
 }
 
@@ -158,22 +209,34 @@ function renderProducts(products) {
     const container = document.getElementById("products");
     container.innerHTML = "";
 
+    if (!products.length) {
+        container.textContent = "Пока товаров нет.";
+        return;
+    }
+
     products.forEach(function(p) {
         const card = document.createElement("div");
         card.className = "product";
 
-        const img = document.createElement("img");
-        img.src = p.image_url || "";
-        img.alt = p.name;
+        if (p.image_url) {
+            const img = document.createElement("img");
+            img.src = p.image_url;
+            img.alt = p.name || "Товар";
+            img.onerror = function() {
+                img.style.display = "none";
+            };
+            card.appendChild(img);
+        }
 
         const title = document.createElement("h3");
-        title.textContent = p.name;
+        title.textContent = p.name || "";
 
         const category = document.createElement("p");
-        category.textContent = p.category;
+        category.textContent = p.category || "";
 
         const price = document.createElement("p");
-        price.textContent = Number(p.price).toLocaleString("ru-RU") + " ₸";
+        price.textContent =
+            Number(p.price).toLocaleString("ru-RU") + " ₸";
 
         const description = document.createElement("p");
         description.textContent = p.description || "";
@@ -184,20 +247,24 @@ function renderProducts(products) {
             deleteProduct(p);
         };
 
-        card.append(img, title, category, price, description, del);
+        card.append(title, category, price, description, del);
         container.appendChild(card);
     });
 }
-    
+
 async function addProduct() {
+    if (busy) return;
+
     const name = document.getElementById("name").value.trim();
     const category = document.getElementById("category").value;
     const priceValue = document.getElementById("price").value;
     const price = Number(priceValue);
-    const description = document.getElementById("description").value.trim();
+    const description =
+        document.getElementById("description").value.trim();
     const file = document.getElementById("photo").files[0];
 
-    if (!name || !priceValue || !Number.isFinite(price) || price < 0 || !file) {
+    if (!name || !priceValue || !Number.isFinite(price) ||
+        price < 0 || !file) {
         alert("Заполни название, цену и выбери фотографию.");
         return;
     }
@@ -207,92 +274,142 @@ async function addProduct() {
         return;
     }
 
-    message.textContent = "Загрузка фотографии...";
-
-    const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g, "") || "jpg";
-    const filePath = Date.now() + "-" + crypto.randomUUID() + "." + extension;
-
-    const { data: uploadedFile, error: uploadError } =
-        await supabaseClient.storage
-            .from("product-images")
-            .upload(filePath, file, {
-                contentType: file.type,
-                upsert: false
-            });
-
-    if (uploadError) {
-        console.error("Storage error:", uploadError);
-        message.textContent = "Ошибка фотографии: " + uploadError.message;
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Размер фотографии не должен превышать 5 МБ.");
         return;
     }
 
-    const { data: publicUrlData } =
-        supabaseClient.storage
-            .from("product-images")
-            .getPublicUrl(uploadedFile.path);
+    busy = true;
+    const addButton = document.getElementById("addButton");
+    addButton.disabled = true;
 
-    const photoUrl = publicUrlData.publicUrl;
+    let uploadedPath = null;
 
-    message.textContent = "Сохранение товара...";
+    try {
+        message.textContent = "Загрузка фотографии...";
 
-    const { error: insertError } = await supabaseClient
-        .from("products")
-        .insert([{
-            name: name,
-            category: category,
-            price: price,
-            description: description,
-            image_url: photoUrl
-        }]);
+        const extension = ({
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp",
+            "image/gif": "gif"
+        })[file.type];
 
-    if (insertError) {
-        await supabaseClient.storage
-            .from("product-images")
-            .remove([uploadedFile.path]);
+        if (!extension) {
+            throw new Error("Поддерживаются JPG, PNG, WEBP и GIF.");
+        }
 
-        message.textContent = "Ошибка сохранения: " + insertError.message;
-        return;
+        const filePath =
+            Date.now() + "-" + crypto.randomUUID() + "." + extension;
+
+        const { data: uploadedFile, error: uploadError } =
+            await supabaseClient.storage
+                .from(BUCKET)
+                .upload(filePath, file, {
+                    contentType: file.type,
+                    upsert: false
+                });
+
+        if (uploadError) throw uploadError;
+
+        uploadedPath = uploadedFile.path;
+
+        const { data: publicUrlData } =
+            supabaseClient.storage
+                .from(BUCKET)
+                .getPublicUrl(uploadedPath);
+
+        const photoUrl = publicUrlData.publicUrl;
+
+        message.textContent = "Сохранение товара...";
+
+        const { error: insertError } = await supabaseClient
+            .from("products")
+            .insert([{
+                name,
+                category,
+                price,
+                description,
+                image_url: photoUrl
+            }]);
+
+        if (insertError) throw insertError;
+
+        document.getElementById("name").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("photo").value = "";
+        document.getElementById("description").value = "";
+
+        uploadedPath = null;
+
+        message.textContent = "Товар успешно добавлен!";
+        await loadProducts();
+
+    } catch (error) {
+        console.error(error);
+
+        if (uploadedPath) {
+            const { error: cleanupError } =
+                await supabaseClient.storage
+                    .from(BUCKET)
+                    .remove([uploadedPath]);
+
+            if (cleanupError) {
+                console.error("Ошибка удаления файла:", cleanupError);
+            }
+        }
+
+        message.textContent = "Ошибка: " + error.message;
+
+    } finally {
+        busy = false;
+        addButton.disabled = false;
     }
-
-    document.getElementById("name").value = "";
-    document.getElementById("price").value = "";
-    document.getElementById("photo").value = "";
-    document.getElementById("description").value = "";
-
-    message.textContent = "Товар успешно добавлен!";
-
-    await loadProducts();
 }
 
 async function deleteProduct(product) {
+    if (busy) return;
+
     if (!confirm("Удалить товар " + product.name + "?")) return;
 
-    const { error } = await supabaseClient
-        .from("products")
-        .delete()
-        .eq("id", product.id);
+    busy = true;
 
-    if (error) {
+    try {
+        const { error } = await supabaseClient
+            .from("products")
+            .delete()
+            .eq("id", product.id);
+
+        if (error) throw error;
+
+        if (product.image_url) {
+            const marker = "/storage/v1/object/public/" + BUCKET + "/";
+            const position = product.image_url.indexOf(marker);
+
+            if (position !== -1) {
+                const filePath = decodeURIComponent(
+                    product.image_url.substring(position + marker.length)
+                );
+
+                const { error: storageError } =
+                    await supabaseClient.storage
+                        .from(BUCKET)
+                        .remove([filePath]);
+
+                if (storageError) {
+                    console.error("Ошибка удаления фотографии:", storageError);
+                }
+            }
+        }
+
+        message.textContent = "Товар удалён.";
+        await loadProducts();
+
+    } catch (error) {
         message.textContent = "Ошибка удаления: " + error.message;
-        return;
+    } finally {
+        busy = false;
     }
-
-    const marker = "/storage/v1/object/public/product-images/";
-    const imageUrl = product.image_url || "";
-    const position = imageUrl.indexOf(marker);
-
-    if (position !== -1) {
-        const filePath = decodeURIComponent(
-            imageUrl.substring(position + marker.length)
-        );
-
-        await supabaseClient.storage
-            .from("product-images")
-            .remove([filePath]);
-    }
-
-    message.textContent = "Товар удалён.";
-    await loadProducts();
 }
 
 supabaseClient.auth.onAuthStateChange(function() {
@@ -304,5 +421,5 @@ checkSession();
 
 </body>
 </html>
->
+
     
