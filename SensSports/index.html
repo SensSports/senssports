@@ -2,132 +2,61 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sens Sports</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sens Sports — Спортивная одежда</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-      
-        * {
-            box-sizing: border-box;
-        }
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #07172e;
-            color: white;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        header {
-            background: #102746;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .logo {
-            font-size: 30px;
-            font-weight: bold;
-            letter-spacing: 3px;
-        }
-
-        .logo span {
-            color: #ff7900;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 75px 20px;
-        }
-
-        .hero h1 {
-            font-size: 32px;
-        }
-
-        .hero p {
-            color: #bdc9d8;
-        }
-
-        .button {
-            display: inline-block;
-            background: #ff7900;
-            color: white;
-            padding: 15px 25px;
-            border-radius: 8px;
-            text-decoration: none;
-            margin-top: 15px;
-        }
-
-        .categories {
-            padding: 25px 15px;
-        }
-
-        .category {
-            background: #102746;
-            padding: 20px;
-            margin: 12px 0;
-            border-radius: 10px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 25px;
-            background: #102746;
-        }
-        
-.products {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #07172e;
+    color: white;
 }
 
-.product {
+header {
     background: #102746;
-    border-radius: 12px;
-    padding: 10px;
-    overflow: hidden;
+    padding: 20px;
+    text-align: center;
 }
 
-.product img {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.logo span { color: #ff7900; }
+
+.hero {
+    text-align: center;
+    padding: 75px 20px;
+}
+
+.hero h1 { font-size: 32px; }
+
+.hero p { color: #bdc9d8; }
+
+.button {
+    display: inline-block;
+    background: #ff7900;
+    color: white;
+    padding: 15px 25px;
     border-radius: 8px;
+    text-decoration: none;
+    margin-top: 15px;
+    border: none;
+    cursor: pointer;
 }
 
-.product h3 {
-    font-size: 15px;
-}
-
-.product p {
-    font-size: 12px;
-    color: #bdc9d8;
-}
-
-.product .button {
-    padding: 10px;
-    font-size: 12px;
-}
-
-.product {
-    display: flex;
-    flex-direction: column;
-}
-
-.product .button {
-    align-self: flex-start;
-    margin-top: 12px;
-}
-
-.product strong {
-    font-size: 18px;
-    margin-top: 12px;
-}
-
-.product img {
-    width: 100%;
-    height: 170px;
-    object-fit: cover;
+.categories {
+    padding: 25px 15px;
+    max-width: 1100px;
+    margin: auto;
 }
 
 .catalog-controls {
@@ -152,21 +81,87 @@
     color: #bdc9d8;
 }
 
-    </style>
+.products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.product {
+    background: #102746;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.product img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    background: #0b1e38;
+    border-radius: 8px;
+}
+
+.product h3 {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.product p {
+    font-size: 12px;
+    color: #bdc9d8;
+}
+
+.product strong {
+    font-size: 18px;
+    margin-top: auto;
+}
+
+.product .button {
+    padding: 11px;
+    font-size: 13px;
+    text-align: center;
+    width: 100%;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    background: #102746;
+    margin-top: 35px;
+}
+
+.status {
+    color: #ffb36b;
+    text-align: center;
+    padding: 15px;
+}
+
+@media (min-width: 700px) {
+    .products {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1000px) {
+    .products {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+</style>
 </head>
 
 <body>
 
 <header>
-    <div class="logo">
-        SENS <span>SPORTS</span>
-    </div>
+    <div class="logo">SENS <span>SPORTS</span></div>
     <p>Спортивная одежда</p>
 </header>
 
 <section class="hero">
     <h1>Форма для победителей</h1>
-
     <p>
         Создаём спортивную одежду
         для команд и организаций.
@@ -180,93 +175,86 @@
 <section class="categories" id="catalog">
     <h2>КАТАЛОГ SENS SPORTS</h2>
 
-<div class="catalog-controls">
+    <div class="catalog-controls">
+        <input
+            type="search"
+            id="searchInput"
+            placeholder="Найти товар..."
+        >
 
-    <input
-        type="search"
-        id="searchInput"
-        placeholder="Найти товар..."
-    >
-
-    <select id="categoryFilter">
-        <option value="Все">Все категории</option>
-        <option value="Спортивные костюмы">
-            Спортивные костюмы
-        </option>
-        <option value="Футболки и поло">
-            Футболки и поло
-        </option>
-        <option value="Спортивные штаны">
-            Спортивные штаны
-        </option>
-        <option value="Индивидуальный дизайн">
-            Индивидуальный дизайн
-        </option>
-    </select>
-
-</div>
+        <select id="categoryFilter">
+            <option value="Все">Все категории</option>
+            <option value="Спортивные костюмы">Спортивные костюмы</option>
+            <option value="Футболки и поло">Футболки и поло</option>
+            <option value="Спортивные штаны">Спортивные штаны</option>
+            <option value="Индивидуальный дизайн">Индивидуальный дизайн</option>
+        </select>
+    </div>
 
     <div class="products" id="products">
-        <p>Загрузка товаров...</p>
+        <p class="status">Загрузка товаров...</p>
     </div>
 </section>
 
 <footer>
     <h3>SENS SPORTS</h3>
 
-    <a class="button"
-       href="https://wa.me/77056536353">
-       WhatsApp 1
+    <a class="button" href="https://wa.me/77056536353">
+        WhatsApp 1
     </a>
 
-    <a class="button"
-       href="https://wa.me/77470513225">
-       WhatsApp 2
+    <a class="button" href="https://wa.me/77470513225">
+        WhatsApp 2
     </a>
 
     <p>© 2026 Sens Sports</p>
 </footer>
 
 <script>
+const SUPABASE_URL = "https://mvstlaxxmfesutkpfdkw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 let products = [];
-const supabaseClient = window.supabase.createClient(
-    "https://mvstlaxxmfesutkpfdkw.supabase.co",
-    "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg"
-);
+
 const container = document.getElementById("products");
 const searchInput = document.getElementById("searchInput");
 const categoryFilter = document.getElementById("categoryFilter");
 
 async function loadProducts() {
-    const { data, error } = await supabaseClient
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false });
+    container.textContent = "Загрузка товаров...";
 
-    if (error) {
+    try {
+        const { data, error } = await supabaseClient
+            .from("products")
+            .select("id, name, category, price, description, image_url, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) throw error;
+
+        products = data || [];
+        showProducts();
+
+    } catch (error) {
         console.error("Ошибка загрузки товаров:", error);
-        container.textContent = "Не удалось загрузить товары";
-        return;
+        container.textContent =
+            "Не удалось загрузить товары. Попробуйте позже.";
     }
-
-    products = data.map(function(p) {
-        return {
-            ...p,
-            photo: p.image_url || ""
-        };
-    });
-
-    showProducts();
 }
-    
+
 function showProducts() {
-    
     const search = searchInput.value.toLowerCase().trim();
     const category = categoryFilter.value;
 
     const filtered = products.filter(function(p) {
-        const matchesName = p.name.toLowerCase().includes(search);
+        const matchesName = (p.name || "")
+            .toLowerCase()
+            .includes(search);
+
         const matchesCategory =
             category === "Все" || p.category === category;
 
@@ -275,8 +263,8 @@ function showProducts() {
 
     container.innerHTML = "";
 
-    if (filtered.length === 0) {
-        container.textContent = "Товары не найдены";
+    if (!filtered.length) {
+        container.textContent = "Товары не найдены.";
         return;
     }
 
@@ -285,49 +273,37 @@ function showProducts() {
         card.className = "product";
 
         const img = document.createElement("img");
-        img.src = p.photo;
-        img.alt = p.name;
+        img.src = p.image_url || "";
+        img.alt = p.name || "Товар";
+        img.loading = "lazy";
+
+        img.onerror = function() {
+            img.style.display = "none";
+        };
 
         const name = document.createElement("h3");
-        name.textContent = p.name;
+        name.textContent = p.name || "";
 
         const categoryText = document.createElement("p");
-        categoryText.textContent = p.category;
+        categoryText.textContent = p.category || "";
 
         const price = document.createElement("strong");
         price.textContent =
             Number(p.price).toLocaleString("ru-RU") + " ₸";
 
-        const button = document.createElement("a");
-        button.className = "button";
-        button.textContent = "Заказать";
-        button.href = "https://wa.me/77056536353";
+        const details = document.createElement("a");
+        details.className = "button";
+        details.textContent = "Подробнее";
+        details.href = "./product.html?id=" +
+            encodeURIComponent(p.id);
 
-        
-
-const details = document.createElement("button");
-details.type = "button";
-details.className = "button";
-details.textContent = "Подробнее";
-
-details.onclick = function() {
-    localStorage.setItem(
-        "sensSelectedProduct",
-        JSON.stringify(p)
-    );
-
-    window.location.href = "./product.html";
-};
-
-
-card.append(
-    img,
-    name,
-    categoryText,
-    price,
-    details,
-    button
-);
+        card.append(
+            img,
+            name,
+            categoryText,
+            price,
+            details
+        );
 
         container.appendChild(card);
     });
@@ -337,7 +313,7 @@ searchInput.addEventListener("input", showProducts);
 categoryFilter.addEventListener("change", showProducts);
 
 loadProducts();
-    
 </script>
+
 </body>
 </html>
