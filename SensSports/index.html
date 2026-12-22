@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sens Fashion — одежда и спортивная линия Sens Sports</title>
+<meta name="claude:search" content="Сайт компании Sens Fashion на русском языке: повседневная одежда и спортивное направление Sens Sports с формой для команд. Можно отфильтровать каталог по направлению и составить заявку на заказ. Кобальтовый первый экран с разметкой площадки и оранжевыми акцентами.">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--bg:#f3f6fb;--card:#fff;--ink:#0c1330;--mute:#525b7a;--blue:#1433d6;--hot:#ff5b1f;--line:#d5dcec;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0b1026;--card:#141b3b;--ink:#eef1fb;--mute:#a9b2d3;--line:#29335f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b1026;--card:#141b3b;--ink:#eef1fb;--mute:#a9b2d3;--line:#29335f}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Golos Text",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+h1,h2,h3,.logo{font-family:Unbounded,system-ui,sans-serif;line-height:1.15}
+a{color:inherit;text-decoration:none}
+.w{max-width:1080px;margin:auto;padding:0 20px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:9}
+header .w{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-block:14px}
+.logo{font-weight:800}
+nav{display:flex;gap:18px;font-size:14px}
+.hero{background:#1433d6;color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-180px;top:50%;width:520px;height:520px;margin-top:-260px;border:4px solid #ffffff55;border-radius:50%}
+.hero::after{content:"";position:absolute;right:78px;top:0;bottom:0;border-left:4px solid #ffffff55}
+.hero .w{position:relative;z-index:1;padding-block:96px}
+h1{font-size:clamp(30px,6.5vw,66px);max-width:14ch}
+.hero p{max-width:46ch;margin:20px 0 28px;font-size:18px}
+.btn{display:inline-block;background:var(--hot);color:#0c1330;border:0;border-radius:40px;padding:14px 26px;font:600 16px "Golos Text",system-ui,sans-serif;cursor:pointer}
+section{padding-block:64px}
+h2{font-size:clamp(24px,4vw,36px);margin-bottom:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:30px;cursor:pointer;font:inherit}
+.tabs button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.item{background:var(--card);border-radius:14px;padding:22px;border-top:6px solid var(--blue)}
+.item h3{font-size:18px;margin-bottom:8px}
+.item p{color:var(--mute);margin-bottom:14px}
+.item a{font-weight:600;text-decoration:underline;text-decoration-color:var(--hot);text-underline-offset:4px}
+[hidden]{display:none}
+ol{padding-left:22px;display:grid;gap:14px;max-width:65ch}
+ol li::marker{font-weight:600;color:var(--hot)}
+.about{max-width:62ch;font-size:18px}
+form{display:grid;gap:12px;max-width:520px}
+label{display:grid;gap:4px;font-weight:600}
+input,textarea,select{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+form .btn{justify-self:start}
+footer{border-top:1px solid var(--line);color:var(--mute);padding-block:28px;font-size:14px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.hidden{display:none!important}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.tools>*{flex:1 1 200px}
+.item img,#products img{width:100%;height:240px;object-fit:contain}
+.price{font-size:20px;font-weight:600;margin-bottom:12px}
+.narrow{max-width:600px;padding-block:32px;display:grid;gap:12px}
+.narrow section{padding:0;display:grid;gap:12px}
+.narrow button{background:var(--hot);color:#0c1330;border:0;border-radius:30px;padding:12px;font:inherit;cursor:pointer}
+.big{width:100%;max-height:420px;object-fit:contain}
+.kit{display:grid;gap:12px}.kit fieldset{border:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.kit legend{font-weight:600;margin-bottom:6px}
+.narrow .dot{width:38px;height:38px;border-radius:50%;padding:0;border:2px solid var(--mute)}
+.narrow .dot[aria-pressed="true"]{outline:4px solid var(--hot);outline-offset:1px}
+.hero{background:linear-gradient(135deg,#1433d6 0%,#0b1f8f 100%)}
+.hero h1{font-size:clamp(34px,7.5vw,72px)}
+.hero .btn+.btn{background:transparent;color:#fff;border:2px solid #fff;margin-left:8px}
+.item{padding:0;overflow:hidden;border-top:0;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.item:hover{transform:translateY(-4px);box-shadow:0 12px 28px #0c133022}
+.item .pic{display:block;aspect-ratio:4/5;background:var(--line)}
+.item .pic img{width:100%;height:100%;object-fit:cover}
+.item .body{padding:16px 18px 18px;display:grid;gap:6px}
+.chip{justify-self:start;font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--mute)}
+.item h3{margin:0;font-size:16px}
+.narrow{max-width:720px}
+.gal{display:grid;gap:8px}
+.gal .big{aspect-ratio:1;max-height:none;background:var(--card);border-radius:14px;object-fit:contain}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.narrow .thumbs button{flex:0 0 64px;height:64px;padding:0;background:none;border:2px solid transparent;border-radius:10px}
+.narrow .thumbs button[aria-pressed="true"]{border-color:var(--hot)}
+.thumbs img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.row{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:var(--card);padding:10px;border-radius:12px}
+.row img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.row small{color:var(--mute);display:block;white-space:pre-line}
+.qty{display:flex;align-items:center;gap:6px}
+.narrow .qty button{width:34px;height:34px;padding:0;border-radius:50%}
+.narrow button.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.total{font:600 22px Unbounded,system-ui,sans-serif}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--hot);color:#0c1330;border-radius:40px;padding:14px 20px;font-weight:600;box-shadow:0 8px 24px #0c133044}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:30px;opacity:0;pointer-events:none;transition:.25s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.skel{height:300px;border-radius:14px;background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}.item{transition:none}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.item .body{padding:12px}.hero .w{padding-block:64px}nav{gap:12px}}
+
+.kit{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0}
+.kit h3{font-size:18px;margin-bottom:12px}
+.kit-preview{display:grid;grid-template-columns:1fr;gap:12px}
+.kit-preview svg{display:block;width:100%;max-height:390px;background:linear-gradient(145deg,#e9eef8,#cbd5e8);border-radius:16px;padding:12px}
+.kit-caption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:13px}
+.kit-colors{display:grid;gap:12px;margin-top:16px}
+.kit-colors fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 0;display:grid;gap:8px}
+.kit-colors legend{font-weight:600;padding-right:8px}
+.kit-colors .swatches{display:flex;gap:9px;flex-wrap:wrap}
+.narrow .kit-colors .dot{width:34px;height:34px;border-radius:50%;padding:0;min-width:34px;box-shadow:inset 0 0 0 1px #0002}
+.narrow .kit-colors .dot[aria-pressed="true"]{outline:3px solid var(--hot);outline-offset:3px}
+.kit-summary{font-size:13px;color:var(--mute);white-space:pre-line;background:var(--bg);padding:12px;border-radius:12px}
+@media(min-width:700px){.kit-preview{grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);align-items:center}}
+
+
+.sens3d-stage{height:520px;min-height:360px;position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#e8edf5 62%,#d5deeb 100%);touch-action:pan-y}
+.sens3d-stage canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}.sens3d-stage canvas:active{cursor:grabbing}
+.sens3d-actions{display:flex;gap:8px;flex-wrap:wrap}.narrow .sens3d-actions button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 14px}
+.kit-preview{display:grid;gap:10px}.kit-preview .kit-caption{font-size:12px}
+@media(max-width:560px){.sens3d-stage{height:440px;min-height:340px}}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="w"><a class="logo" href="#top">Sens Fashion</a><nav><a href="#catalog">Каталог</a><a href="#order">Как заказать</a><a href="#about">О нас</a><a href="#contact">Заявка</a><a href="#cart">Корзина <b id="cartN">0</b></a></nav></div></header>
+
+<main id="home">
+<div class="hero" id="top"><div class="w"><h1>Форма для победителей</h1><p>Sens Sports, спортивная линия Sens Fashion: одежда для команд и организаций.</p><a class="btn" href="#catalog">Смотреть каталог</a></div></div>
+<section class="w" id="catalog"><h2>Каталог Sens Sports</h2>
+<div class="tools"><input type="search" id="q" placeholder="Найти товар" aria-label="Поиск"><select id="cat" aria-label="Категория"><option value="">Все категории</option><option>Спортивные костюмы</option><option>Футболки и поло</option><option>Спортивные штаны</option><option>Индивидуальный дизайн</option></select></div>
+<div class="grid" id="shop">Загрузка товаров…</div></section>
+<section class="w" id="order"><h2>Как заказать форму</h2>
+<ol><li>Отправьте заявку: вид спорта, количество и сроки.</li><li>Мы предложим материалы и подготовим макет.</li><li>Вы согласуете дизайн, размеры и цену.</li><li>Мы изготовим и доставим комплект.</li></ol></section>
+<section class="w" id="about"><h2>О компании</h2><p class="about">Sens Fashion создаёт удобную одежду на каждый день. Наше спортивное направление Sens Sports помогает командам и спортсменам подобрать форму и экипировку под вид спорта и бюджет.</p></section>
+<section class="w" id="contact"><h2>Заявка</h2>
+<form id="f"><label>Имя<input id="n" required></label><label>Что нужно<textarea id="m" rows="4" required></textarea></label><button class="btn">Отправить в WhatsApp</button></form></section>
+</main>
+
+<main id="item" class="w narrow hidden"></main>
+<main id="cart" class="w narrow hidden"></main>
+<a href="#cart" id="fab" class="fab hidden">Корзина</a><div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main id="admin" class="w narrow hidden">
+<h2>Sens Sports: админка</h2>
+<section id="login"><input id="email" type="email" placeholder="Электронная почта"><input id="password" type="password" placeholder="Пароль"><button id="loginButton" onclick="login()">Войти</button></section>
+<section id="panel" class="hidden"><h3>Добавить товар</h3><input id="name" placeholder="Название товара">
+<select id="category"><option>Спортивные костюмы</option><option>Футболки и поло</option><option>Спортивные штаны</option><option>Индивидуальный дизайн</option></select>
+<input id="price" type="number" min="0" step="1" placeholder="Цена в тенге"><input id="photo" type="file" accept="image/*" multiple><textarea id="description" placeholder="Описание товара"></textarea>
+<button id="addButton" onclick="addProduct()">Добавить товар</button><button onclick="logout()">Выйти</button><p id="message"></p><h3>Мои товары</h3><div id="products"></div></section>
+</main>
+
+<footer><div class="w">© 2026 Sens Fashion. WhatsApp: <a href="https://wa.me/77056536353">+7 705 653 63 53</a>, <a href="https://wa.me/77470513225">+7 747 051 32 25</a></div></footer>
+<script>
+const SUPABASE_URL = "https://mvstlaxxmfesutkpfdkw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_7HGrM4w90pFx2GdlSYehkg_1GLEYIvg";
+const BUCKET = "product-images";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const loginSection = document.getElementById("login");
+const panel = document.getElementById("panel");
+const message = document.getElementById("message");
+
+let busy = false;
+
+async function login() {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        alert("Введи почту и пароль.");
+        return;
+    }
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+
+    try {
+        const { error } = await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (error) throw error;
+
+        await checkSession();
+    } catch (error) {
+        alert("Ошибка входа: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function logout() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+        message.textContent = "Ошибка выхода: " + error.message;
+        return;
+    }
+
+    await checkSession();
+}
+
+async function checkSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        message.textContent = error.message;
+        return;
+    }
+
+    const session = data.session;
+
+    loginSection.classList.toggle("hidden", !!session);
+    panel.classList.toggle("hidden", !session);
+
+    if (session) {
+        await loadProducts();
+    } else {
+        document.getElementById("products").innerHTML = "";
+    }
+}
+
+async function loadProducts() {
+    message.textContent = "Загрузка товаров...";
+
+    const { data, error } = await supabaseClient
+        .from("products")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        message.textContent = "Ошибка: " + error.message;
+        return;
+    }
+
+    renderProducts(data || []);
+    message.textContent = "";
+}
+
+function renderProducts(products) {
+    const container = document.getElementById("products");
+    container.innerHTML = "";
+
+    if (!products.length) {
+        container.textContent = "Пока товаров нет.";
+        return;
+    }
+
+    products.forEach(function(p) {
+        const card = document.createElement("div");
+        card.className = "product";
+
+        if (p.image_url) {
+            const img = document.createElement("img");
+            img.src = p.image_url;
+            img.alt = p.name || "Товар";
+            img.onerror = function() {
+                img.style.display = "none";
+            };
+            card.appendChild(img);
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = p.name || "";
+
+        const category = document.createElement("p");
+        category.textContent = p.category || "";
+
+        const price = document.createElement("p");
+        price.textContent =
+            Number(p.price).toLocaleString("ru-RU") + " ₸";
+
+        const description = document.createElement("p");
+        description.textContent = p.description || "";
+
+        const del = document.createElement("button");
+        del.textContent = "Удалить";
+        del.onclick = function() {
+            deleteProduct(p);
+        };
+
+        card.append(title, category, price, description, del);
+        container.appendChild(card);
+    });
+}
+
+async function addProduct() {
+    if (busy) return;
+
+    const name = document.getElementById("name").value.trim();
+    const category = document.getElementById("category").value;
+    const priceValue = document.getElementById("price").value;
+    const price = Number(priceValue);
+    const description =
+        document.getElementById("description").value.trim();
+    const file = document.getElementById("photo").files[0];
+
+    if (!name || !priceValue || !Number.isFinite(price) ||
+        price < 0 || !file) {
+        alert("Заполни название, цену и выбери фотографию.");
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("Выбери файл изображения.");
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Размер фотографии не должен превышать 5 МБ.");
+        return;
+    }
+
+    busy = true;
+    const addButton = document.getElementById("addButton");
+    addButton.disabled = true;
+
+    let uploadedPath = null;
+
+    try {
+        message.textContent = "Загрузка фотографии...";
+
+        const extension = ({
+            "image/jpeg": "jpg",
+            "image/png": "png",
+            "image/webp": "webp",
+            "image/gif": "gif"
+        })[file.type];
+
+        if (!extension) {
+            throw new Error("Поддерживаются JPG, PNG, WEBP и GIF.");
+        }
+
+        const filePath =
+            Date.now() + "-" + crypto.randomUUID() + "." + extension;
+
+        const { data: uploadedFile, error: uploadError } =
+            await supabaseClient.storage
+                .from(BUCKET)
+                .upload(filePath, file, {
+                    contentType: file.type,
+                    upsert: false
+                });
+
+        if (uploadError) throw uploadError;
+
+        uploadedPath = uploadedFile.path;
+
+        const { data: publicUrlData } =
+            supabaseClient.storage
+                .from(BUCKET)
+                .getPublicUrl(uploadedPath);
+
+        const photoUrl = publicUrlData.publicUrl;
+
+        message.textContent = "Сохранение товара...";
+
+        const { error: insertError } = await supabaseClient
+            .from("products")
+            .insert([{
+                name,
+                category,
+                price,
+                description,
+                image_url: photoUrl
+            }]);
+
+        if (insertError) throw insertError;
+
+        document.getElementById("name").value = "";
+        document.getElementById("price").value = "";
+        document.getElementById("photo").value = "";
+        document.getElementById("description").value = "";
+
+        uploadedPath = null;
+
+        message.textContent = "Товар успешно добавлен!";
+        await loadProducts();
+
+    } catch (error) {
+        console.error(error);
+
+        if (uploadedPath) {
+            const { error: cleanupError } =
+                await supabaseClient.storage
+                    .from(BUCKET)
+                    .remove([uploadedPath]);
+
+            if (cleanupError) {
+                console.error("Ошибка удаления файла:", cleanupError);
+            }
+        }
+
+        message.textContent = "Ошибка: " + error.message;
+
+    } finally {
+        busy = false;
+        addButton.disabled = false;
+    }
+}
+
+async function deleteProduct(product) {
+    if (busy) return;
+
+    if (!confirm("Удалить товар " + product.name + "?")) return;
+
+    busy = true;
+
+    try {
+        const { error } = await supabaseClient
+            .from("products")
+            .delete()
+            .eq("id", product.id);
+
+        if (error) throw error;
+
+        if (product.image_url) {
+            const marker = "/storage/v1/object/public/" + BUCKET + "/";
+            const position = product.image_url.indexOf(marker);
+
+            if (position !== -1) {
+                const filePath = decodeURIComponent(
+                    product.image_url.substring(position + marker.length)
+                );
+
+                const { error: storageError } =
+                    await supabaseClient.storage
+                        .from(BUCKET)
+                        .remove([filePath]);
+
+                if (storageError) {
+                    console.error("Ошибка удаления фотографии:", storageError);
+                }
+            }
+        }
+
+        message.textContent = "Товар удалён.";
+        await loadProducts();
+
+    } catch (error) {
+        message.textContent = "Ошибка удаления: " + error.message;
+    } finally {
+        busy = false;
+    }
+}
+
+supabaseClient.auth.onAuthStateChange(function() {
+    setTimeout(checkSession, 0);
+});
+
+checkSession();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const money=v=>Number(v).toLocaleString("ru-RU")+" ₸";
+const wa=t=>window.open("https://wa.me/77056536353?text="+encodeURIComponent(t),"_blank","noopener,noreferrer");
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const imgs=p=>Array.isArray(p.images)&&p.images.length?p.images:(p.image_url?[p.image_url]:[]);
+const photo=(src,alt,cls)=>{const i=el("img","",cls);i.loading="lazy";i.decoding="async";i.src=src||"";i.alt=alt||"Товар";i.onerror=()=>{i.style.visibility="hidden"};return i};
+let list=store.get("sens_list_v2"),cart=store.get("sens_cart_v1")||[];
+const COLORS=[["Темно-синий","#14285a"],["Черный","#111111"],["Белый","#ffffff"],["Зеленый","#178a45"],["Бордовый","#7a1630"],["Бирюзовый","#12a9b5"],["Оранжевый","#ff6a13"]];
+const picked=[0,6,2];
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2200)}
+function saveCart(){store.set("sens_cart_v1",cart);const n=cart.reduce((s,i)=>s+i.qty,0);$("cartN").textContent=n;$("fab").textContent="Корзина · "+n;$("fab").classList.toggle("hidden",!n||location.hash==="#cart")}
+function addToCart(p,size,kit){
+  const key=[p.id,size,kit].join("|"),f=cart.find(i=>i.key===key);
+  if(f)f.qty++;else cart.push({key,id:p.id,name:p.name,price:Number(p.price),image:imgs(p)[0]||"",size,kit,qty:1});
+  saveCart();toast("Добавлено в корзину");
+}
+
+function shop(){
+  if(!list)return;
+  const q=$("q").value.toLowerCase().trim(),c=$("cat").value;
+  const found=list.filter(p=>(p.name||"").toLowerCase().includes(q)&&(!c||p.category===c));
+  $("shop").textContent=found.length?"":"Товары не найдены.";
+  found.forEach(p=>{
+    const card=el("article","","item"),pic=el("a","","pic"),body=el("div","","body"),a=el("a","Подробнее");
+    pic.href=a.href="#p-"+p.id;pic.append(photo(imgs(p)[0],p.name));
+    body.append(el("span",p.category,"chip"),el("h3",p.name),el("div",money(p.price),"price"),a);
+    card.append(pic,body);$("shop").append(card);
+  });
+}
+
+function combiner(category){
+  const top=category!=="Спортивные штаны",bottom=category!=="Футболки и поло";
+  const palette=[["Темно-синий","#142b4b"],["Черный","#17191f"],["Белый","#f4f4f6"],["Красный","#d9273f"],["Кобальтовый","#2455d6"],["Зеленый","#178a55"],["Бордовый","#781f3b"],["Бирюзовый","#16a6a6"],["Оранжевый","#ff6a13"],["Серый","#8b95a7"],["Лайм","#a5c928"],["Фиолетовый","#7546ad"]];
+  const zones=[["Основной цвет куртки","main","#12a9b5"],["Рукава","panels","#12a9b5"],["Верхняя часть куртки","stripes","#14285a"],["Брюки","pants","#14285a"],["Воротник и манжеты","trim","#14285a"]];
+  const colors=Object.fromEntries(zones.map(z=>[z[1],z[2]]));
+  const node=el("div","","kit"),preview=el("div","","kit-preview"),stage=el("div","","sens3d-stage");
+  const caption=el("div","","kit-caption");caption.append(el("span","3D-модель (GLB)"),el("span","Зажмите мышь и вращайте · колесо — приближение"));
+  const actions=el("div","","sens3d-actions");
+  [["Спереди",0],["Сбоку",1],["Сзади",2]].forEach(([label,view])=>{const b=el("button",label,"ghost");b.type="button";b.onclick=()=>{if(stage._sensView)stage._sensView(view)};actions.append(b)});
+  preview.append(stage,caption,actions);node.append(el("h3","Настройте свою форму"),preview);
+  const controls=el("div","","kit-colors"),summary=el("div","","kit-summary");
+  let update3d=null;
+  function updateSummary(){summary.textContent=zones.map(z=>z[0]+": "+((palette.find(c=>c[1]===colors[z[1]])||["Свой цвет"])[0])).join("\n")}
+  zones.forEach(([label,key])=>{
+    const fs=el("fieldset"),legend=el("legend",label),swatches=el("div","","swatches");fs.append(legend,swatches);
+    palette.forEach(([name,hex])=>{const b=el("button","","dot");b.type="button";b.title=name;b.setAttribute("aria-label",label+": "+name);b.style.background=hex;if(hex==="#f4f4f6")b.style.border="2px solid #aab2c2";b.setAttribute("aria-pressed",String(hex===colors[key]));b.onclick=()=>{colors[key]=hex;if(update3d)update3d(key,hex);swatches.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));updateSummary()};swatches.append(b)});
+    controls.append(fs);
+  });
+  updateSummary();node.append(controls,summary);
+  if(window.createSens3D) update3d=window.createSens3D(stage,colors,{top,bottom});
+  else {stage.textContent="Загружаем 3D-модель…";let tries=0;const wait=setInterval(()=>{if(window.createSens3D){clearInterval(wait);update3d=window.createSens3D(stage,colors,{top,bottom})}else if(++tries>60){clearInterval(wait);stage.textContent="Не удалось загрузить 3D. Проверьте подключение к интернету."}},100)}
+  return {node,text:()=>zones.map(z=>z[0]+": "+((palette.find(c=>c[1]===colors[z[1]])||["Свой цвет"])[0])).join("\n")};
+}
+function gallery(p){
+  const g=el("div","","gal"),all=imgs(p),big=photo(all[0],p.name,"big");big.loading="eager";g.append(big);
+  if(all.length>1){const t=el("div","","thumbs");
+    all.forEach((src,i)=>{const b=el("button");b.type="button";b.setAttribute("aria-label","Фото "+(i+1));b.setAttribute("aria-pressed",i===0);b.append(photo(src,""));
+      b.onclick=()=>{big.src=src;t.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};t.append(b)});
+    g.append(t)}
+  return g;
+}
+
+function product(p){
+  const box=$("item");box.textContent="";
+  const back=el("a","← Вернуться в каталог");back.href="#catalog";
+  if(!p){box.append(back,el("p",list?"Товар не найден.":"Загрузка товара…"));return}
+  const size=el("select");size.setAttribute("aria-label","Размер");size.add(new Option("Выберите размер",""));
+  for(let s=40;s<=66;s+=2)size.add(new Option(s,s));
+  const kit=combiner(p.category),text=()=>size.value?true:(alert("Пожалуйста, выберите размер."),false);
+  const add=el("button","Добавить в корзину"),now=el("button","Заказать сразу в WhatsApp","ghost");
+  add.onclick=()=>{if(text())addToCart(p,size.value,kit.text())};
+  now.onclick=()=>{if(text())wa(`Здравствуйте! Хочу заказать:\nТовар: ${p.name}\nЦена: ${money(p.price)}\nРазмер: ${size.value}\n${kit.text()}\nID товара: ${p.id}`)};
+  box.append(back,gallery(p),el("h2",p.name),el("p",p.category),el("div",money(p.price),"price"),el("p",p.description||"Качественная спортивная одежда Sens Sports."),size,kit.node,add,now);
+}
+
+function renderCart(){
+  const box=$("cart");box.textContent="";
+  const back=el("a","← Продолжить покупки");back.href="#catalog";box.append(back,el("h2","Корзина"));
+  if(!cart.length){box.append(el("p","Корзина пуста."));return}
+  cart.forEach(i=>{
+    const row=el("div","","row"),info=el("div"),q=el("div","","qty");
+    const minus=el("button","−"),plus=el("button","+"),del=el("button","Удалить","ghost");
+    minus.setAttribute("aria-label","Меньше");plus.setAttribute("aria-label","Больше");
+    minus.onclick=()=>{i.qty--;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart();renderCart()};
+    plus.onclick=()=>{i.qty++;saveCart();renderCart()};
+    del.onclick=()=>{cart=cart.filter(x=>x!==i);saveCart();renderCart()};
+    info.append(el("strong",i.name),el("small","Размер: "+i.size+"\n"+i.kit),el("div",money(i.price*i.qty),"price"),del);
+    q.append(minus,el("span",String(i.qty)),plus);
+    row.append(photo(i.image,i.name),info,q);box.append(row);
+  });
+  const sum=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const send=el("button","Оформить в WhatsApp"),clr=el("button","Очистить корзину","ghost");
+  send.onclick=()=>wa("Здравствуйте! Хочу заказать:\n\n"+cart.map((i,n)=>`${n+1}. ${i.name}\nРазмер: ${i.size}\n${i.kit}\n${i.qty} × ${money(i.price)}`).join("\n\n")+"\n\nИтого: "+money(sum));
+  clr.onclick=()=>{cart=[];saveCart();renderCart()};
+  box.append(el("div","Итого: "+money(sum),"total"),send,clr);
+}
+
+function route(){
+  const h=location.hash.slice(1),isItem=h.startsWith("p-");
+  const view=isItem?"item":["cart","admin"].includes(h)?h:"home";
+  ["home","item","cart","admin"].forEach(v=>$(v).classList.toggle("hidden",v!==view));
+  if(isItem){product(list&&list.find(p=>String(p.id)===h.slice(2)));scrollTo(0,0)}
+  else if(h==="cart"){renderCart();scrollTo(0,0)}
+  else if(h&&h!=="admin"){const t=$(h);if(t)t.scrollIntoView()}
+  saveCart();
+}
+
+async function load(){
+  try{
+    const {data,error}=await supabaseClient.from("products").select("*").order("created_at",{ascending:false});
+    if(error)throw error;
+    list=data||[];store.set("sens_list_v2",list);$("shop").textContent="";shop();route();
+  }catch(e){if(!list)$("shop").textContent="Не удалось загрузить товары. Попробуйте позже."}
+}
+
+$("q").oninput=shop;$("cat").onchange=shop;
+$("f").onsubmit=e=>{e.preventDefault();wa(`Заявка с сайта\nИмя: ${$("n").value}\nЗаказ: ${$("m").value}`)};
+addEventListener("hashchange",route);
+if(list){$("shop").textContent="";shop()}
+else{$("shop").textContent="";for(let i=0;i<6;i++)$("shop").append(el("div","","skel"))}
+route();load();
+})();
+</script>
+<script>async function addProduct(){
+  if(busy)return;
+  const g=id=>document.getElementById(id);
+  const name=g("name").value.trim(),category=g("category").value,priceValue=g("price").value,price=Number(priceValue);
+  const description=g("description").value.trim(),files=[...g("photo").files];
+  if(!name||!priceValue||!Number.isFinite(price)||price<0||!files.length){alert("Заполни название, цену и выбери хотя бы одну фотографию.");return}
+  if(files.length>6){alert("Можно загрузить не больше 6 фотографий.");return}
+  const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"};
+  for(const f of files){
+    if(!ext[f.type]){alert("Поддерживаются JPG, PNG, WEBP и GIF.");return}
+    if(f.size>5*1024*1024){alert("Размер каждой фотографии не должен превышать 5 МБ.");return}
+  }
+  busy=true;g("addButton").disabled=true;
+  const paths=[],urls=[];
+  try{
+    for(let i=0;i<files.length;i++){
+      message.textContent=`Загрузка фотографий ${i+1} из ${files.length}...`;
+      const path=Date.now()+"-"+crypto.randomUUID()+"."+ext[files[i].type];
+      const {data,error}=await supabaseClient.storage.from(BUCKET).upload(path,files[i],{contentType:files[i].type,upsert:false});
+      if(error)throw error;
+      paths.push(data.path);urls.push(supabaseClient.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl);
+    }
+    message.textContent="Сохранение товара...";
+    const row={name,category,price,description,image_url:urls[0]};
+    let {error}=await supabaseClient.from("products").insert([{...row,images:urls}]);
+    if(error&&/images/i.test(error.message||"")){
+      if(urls.length>1)alert("В таблице нет колонки images, поэтому сохранено только первое фото. Добавьте колонку по инструкции.");
+      ({error}=await supabaseClient.from("products").insert([row]));
+    }
+    if(error)throw error;
+    paths.length=0;
+    ["name","price","photo","description"].forEach(id=>g(id).value="");
+    message.textContent="Товар добавлен.";
+    await loadProducts();
+  }catch(e){
+    if(paths.length)await supabaseClient.storage.from(BUCKET).remove(paths);
+    message.textContent="Ошибка: "+(e.message||e);
+  }finally{busy=false;g("addButton").disabled=false}
+}
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/DRACOLoader.js';
+window.createSens3D = function(host, initial, opts={}) {
+  host.innerHTML='';
+  const scene=new THREE.Scene(); scene.background=new THREE.Color('#e8edf5');
+  const camera=new THREE.PerspectiveCamera(34,1,.1,100); camera.position.set(0,1.45,7.4);
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio||1,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15; host.appendChild(renderer.domElement);
+  const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.07; controls.target.set(0,1.2,0); controls.minDistance=4.5; controls.maxDistance=10; controls.maxPolarAngle=Math.PI*.84;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8792a8,2.0));
+  const key=new THREE.DirectionalLight(0xffffff,3.0);key.position.set(-3,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,1.4);fill.position.set(4,3,-4);scene.add(fill);
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(3.2,64),new THREE.MeshStandardMaterial({color:0xdfe5ef,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.04;floor.receiveShadow=true;scene.add(floor);
+  const garment=new THREE.Group();scene.add(garment);
+  const mats={};
+  function mat(k){if(!mats[k])mats[k]=new THREE.MeshStandardMaterial({color:initial[k]||'#eeeeee',roughness:.83,metalness:0});return mats[k]}
+  function shapeMesh(points,depth,k,z=0){const sh=new THREE.Shape();sh.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)sh.lineTo(points[i][0],points[i][1]);sh.closePath();const geo=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.045,bevelThickness:.045,curveSegments:8});geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat(k));m.position.z=z-depth/2;m.castShadow=true;m.receiveShadow=true;garment.add(m);return m}
+  function seam(points,color=0xffffff,opacity=.25,r=.012){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,32,r,6,false),new THREE.MeshStandardMaterial({color,transparent:true,opacity,roughness:.8}));garment.add(mesh);return mesh}
+  if(opts.top){
+    // Jacket body with shaped waist and shoulder line, plus sleeves and raised collar.
+    shapeMesh([[-.66,2.05],[-.78,2.48],[-.48,2.72],[-.29,2.79],[.29,2.79],[.48,2.72],[.78,2.48],[.66,2.05],[.57,.95],[.48,.84],[-.48,.84],[-.57,.95]],.34,'main');
+    shapeMesh([[-.72,2.48],[-1.02,2.36],[-1.22,1.22],[-1.12,1.12],[-.91,1.16],[-.65,2.12]],.25,'panels',.01);
+    shapeMesh([[.72,2.48],[1.02,2.36],[1.22,1.22],[1.12,1.12],[.91,1.16],[.65,2.12]],.25,'panels',.01);
+    // Chest stripe across front and side wrap impression.
+    shapeMesh([[-.76,2.30],[-.68,2.43],[.68,2.43],[.76,2.30],[.73,2.22],[-.73,2.22]],.375,'stripes',.015);
+    // High zip collar, cuffs and zip detail.
+    shapeMesh([[-.29,2.72],[-.27,3.04],[-.20,3.13],[.20,3.13],[.27,3.04],[.29,2.72],[.18,2.65],[-.18,2.65]],.30,'trim',.02);
+    seam([[0,2.72,.205],[0,2.4,.205],[0,2.1,.205],[0,1.7,.205],[0,1.25,.205]],0xb9c0ca,.9,.012);
+    shapeMesh([[-1.17,1.16],[-.91,1.18],[-.89,1.08],[-1.15,1.06]],.27,'trim');shapeMesh([[1.17,1.16],[.91,1.18],[.89,1.08],[1.15,1.06]],.27,'trim');
+    seam([[-.54,1.05,.19],[-.48,1.02,.19],[ -.34,1.01,.19]],0x8993a4,.5,.008);seam([[.54,1.05,.19],[.48,1.02,.19],[.34,1.01,.19]],0x8993a4,.5,.008);
+  }
+  if(opts.bottom){
+    const y=opts.top?-.02:0;
+    shapeMesh([[-.47,.78],[-.04,.78],[.02,.25],[-.10,-1.45],[-.17,-1.53],[-.43,-1.53],[-.49,-1.43],[-.52,-.15]],.28,'pants',y);
+    shapeMesh([[.04,.78],[.47,.78],[.52,-.15],[.49,-1.43],[.43,-1.53],[.17,-1.53],[.10,-1.45],[-.02,.25]],.28,'pants',y+.005);
+    shapeMesh([[-.47,.78],[.47,.78],[.46,.62],[-.46,.62]],.30,'trim',y+.012);
+    seam([[-.25,.57,.17],[-.23,.1,.17],[-.28,-.55,.17],[-.34,-1.38,.17]],0xffffff,.18,.009);
+    seam([[.25,.57,.17],[.23,.1,.17],[.28,-.55,.17],[.34,-1.38,.17]],0xffffff,.18,.009);
+  }
+  // A subtle floor shadow and centered garment placement.
+  garment.position.y=opts.top&&opts.bottom?0:opts.top?-.05:.95;
+
+  // Загружаем настоящую GLB-модель. Если файл недоступен, остаётся встроенная 3D-заготовка.
+  let importedModel=null, pendingModelColor=null;
+  const draco=new DRACOLoader();
+  draco.setDecoderPath('https://www.gstatic.com/draco/v1/decoders/');
+  const gltfLoader=new GLTFLoader();
+  gltfLoader.setDRACOLoader(draco);
+  gltfLoader.load('./safety_jacket.glb', (gltf)=>{
+    importedModel=gltf.scene;
+    const box=new THREE.Box3().setFromObject(importedModel);
+    const size=box.getSize(new THREE.Vector3());
+    const center=box.getCenter(new THREE.Vector3());
+    const targetHeight=opts.top&&opts.bottom?4.2:3.25;
+    const scale=targetHeight/Math.max(size.y,0.001);
+    importedModel.scale.setScalar(scale);
+    importedModel.position.set(-center.x*scale,1.2-center.y*scale,-center.z*scale);
+    importedModel.traverse((obj)=>{
+      if(obj.isMesh){
+        obj.castShadow=true; obj.receiveShadow=true;
+        if(Array.isArray(obj.material)) obj.material=obj.material.map(m=>m.clone());
+        else if(obj.material) obj.material=obj.material.clone();
+      }
+    });
+    scene.add(importedModel);
+    garment.visible=false;
+    if(pendingModelColor){
+      importedModel.traverse((obj)=>{
+        if(obj.isMesh&&obj.material){
+          const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+          materials.forEach(m=>{if(m.color)m.color.set(pendingModelColor)});
+        }
+      });
+    }
+  }, undefined, (error)=>{
+    console.warn('Не удалось загрузить safety_jacket.glb. Используется встроенная модель.',error);
+  });
+
+  function setColor(k,c){
+    if(importedModel){
+      importedModel.traverse((obj)=>{
+        if(!obj.isMesh||!obj.material)return;
+        const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+        materials.forEach(m=>{if(m.color)m.color.set(c)});
+      });
+    } else { pendingModelColor=c; if(mats[k]) mats[k].color.set(c); }
+  }
+  function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  const ro=new ResizeObserver(resize);ro.observe(host);resize();
+  host._sensView=(v)=>{const positions=[[0,1.45,7.4],[7.4,1.45,0],[0,1.45,-7.4]];camera.position.set(...positions[v]);controls.target.set(0,1.2,0);controls.update()};
+  let alive=true;function animate(){if(!alive)return;requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+  return (k,c)=>setColor(k,c);
+};
+</script>
+
+</body>
+</html>
