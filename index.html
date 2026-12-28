@@ -123,6 +123,9 @@ footer{border-top:1px solid var(--line);color:var(--mute);padding-block:28px;fon
 .design-preview{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:10px}
 .art-frame{position:relative;width:min(100%,520px);aspect-ratio:3/4;overflow:hidden;background:#fff}
 .art-sheet{position:absolute;top:0;width:200%;height:100%;max-width:none;object-fit:fill;transition:left .18s ease}
+.art-sheet-canvas{display:block;width:100%;height:100%;object-fit:fill;cursor:crosshair;touch-action:manipulation}
+.art-frame .design-overlay{pointer-events:auto;z-index:2;touch-action:none}
+.art-frame .design-word{pointer-events:auto;z-index:3;touch-action:none;user-select:none}
 .art-sheet.front{left:0}.art-sheet.back{left:-100%}
 .design-overlay{position:absolute;transform:translate(-50%,-50%);max-width:22%;max-height:14%;object-fit:contain;pointer-events:none}
 .design-word{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#142b4b;text-shadow:0 1px 2px #fff;font-size:clamp(12px,2.5vw,22px);max-width:35%;overflow-wrap:anywhere;text-align:center;pointer-events:none}
@@ -555,102 +558,78 @@ const MODEL_ARTWORK = [{"name":"Реглан","src":"data:image/webp;base64,UklG
 
 function combiner(category){
   const palette=[["Темно-синий","#142b4b"],["Черный","#17191f"],["Белый","#f4f4f6"],["Красный","#d9273f"],["Кобальтовый","#2455d6"],["Зеленый","#178a55"],["Бордовый","#781f3b"],["Бирюзовый","#16a6a6"],["Оранжевый","#ff6a13"],["Серый","#8b95a7"],["Лайм","#a5c928"],["Фиолетовый","#7546ad"]];
-  let selectedModel=MODEL_ARTWORK[0].name,view="front",logoFile=null,logoUrl="",logoLocal="",customText="",placement="Грудь";
-  const colors={main:"#142b4b",panels:"#142b4b",stripes:"#142b4b",pants:"#142b4b",trim:"#142b4b"};
+  let selectedModel=MODEL_ARTWORK[0].name,view="front",logoFile=null,logoUrl="",logoLocal="",customText="",placement="Грудь",activeColor=palette[0][1];
+  let logoPos={x:50,y:30},textPos={x:50,y:39};
+  const fills={};
   const node=el("div","","kit"),picker=el("div","","model-picker"),preview=el("div","","design-preview");
   const controls=el("div","","kit-colors"),summary=el("div","","kit-summary");
   const current=()=>MODEL_ARTWORK.find(m=>m.name===selectedModel)||MODEL_ARTWORK[0];
+  function fillRegion(ctx,x,y,color){
+    const w=ctx.canvas.width,h=ctx.canvas.height;
+    if(x<0||y<0||x>=w||y>=h)return false;
+    const image=ctx.getImageData(0,0,w,h),d=image.data,bright=i=>(d[i]+d[i+1]+d[i+2])/3,start=(y*w+x)*4,seed=bright(start);
+    if(seed<185)return false;
+    const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0,touchesEdge=false;
+    queue[tail++]=y*w+x;seen[y*w+x]=1;
+    while(head<tail){const pos=queue[head++],xx=pos%w,yy=(pos/w)|0,i=pos*4,lum=bright(i);
+      if(lum<185||Math.abs(lum-seed)>95)continue;
+      if(xx===0||yy===0||xx===w-1||yy===h-1)touchesEdge=true;
+      if(xx>0){let n=pos-1;if(!seen[n]){seen[n]=1;queue[tail++]=n}}
+      if(xx<w-1){let n=pos+1;if(!seen[n]){seen[n]=1;queue[tail++]=n}}
+      if(yy>0){let n=pos-w;if(!seen[n]){seen[n]=1;queue[tail++]=n}}
+      if(yy<h-1){let n=pos+w;if(!seen[n]){seen[n]=1;queue[tail++]=n}}
+    }
+    if(touchesEdge||!tail)return false;
+    const rgb=color.match(/[\da-f]{2}/gi).map(v=>parseInt(v,16));
+    for(let j=0;j<tail;j++){const pos=queue[j],i=pos*4,lum=bright(i);if(lum<185||Math.abs(lum-seed)>95)continue;const shade=Math.min(1.08,Math.max(.48,lum/245));d[i]=rgb[0]*shade;d[i+1]=rgb[1]*shade;d[i+2]=rgb[2]*shade;d[i+3]=255}
+    ctx.putImageData(image,0,0);return true;
+  }
+  function makeDraggable(item,kind){
+    item.style.pointerEvents="auto";item.style.touchAction="none";item.style.cursor="move";
+    item.addEventListener("pointerdown",e=>{e.preventDefault();item.setPointerCapture(e.pointerId);const rect=preview.querySelector(".art-frame").getBoundingClientRect();
+      const pos=kind==="logo"?logoPos:textPos;const move=ev=>{pos.x=Math.max(2,Math.min(98,(ev.clientX-rect.left)/rect.width*100));pos.y=Math.max(2,Math.min(98,(ev.clientY-rect.top)/rect.height*100));item.style.left=pos.x+"%";item.style.top=pos.y+"%"};
+      const stop=()=>{item.removeEventListener("pointermove",move);item.removeEventListener("pointerup",stop);item.removeEventListener("pointercancel",stop)};
+      item.addEventListener("pointermove",move);item.addEventListener("pointerup",stop);item.addEventListener("pointercancel",stop);
+    });
+  }
   function drawPreview(){
-    preview.textContent="";
-    const frame=el("div","","art-frame");
-    const img=el("img");img.src=current().src;img.alt=selectedModel+" — технический эскиз передней и задней стороны";
-    img.className="art-sheet "+(view==="back"?"back":"front");
-    frame.append(img);
-    if(logoLocal){
-      const logo=el("img","","design-overlay");logo.src=logoLocal;logo.alt="Загруженный логотип";
-      logo.style.left=placement==="Рукав"?"25%":"50%";
-      logo.style.top=placement==="Спина"?"36%":placement==="Рукав"?"37%":"29%";
-      frame.append(logo);
-    }
-    if(customText){
-      const word=el("div",customText,"design-word");
-      word.style.left=placement==="Рукав"?"25%":"50%";
-      word.style.top=placement==="Спина"?"36%":placement==="Рукав"?"37%":"29%";
-      frame.append(word);
-    }
+    preview.textContent="";const frame=el("div","","art-frame");
+    const canvas=el("canvas");canvas.className="art-sheet-canvas";canvas.width=768;canvas.height=1024;canvas.setAttribute("aria-label","Нажмите на участок одежды, чтобы перекрасить его");
+    const ctx=canvas.getContext("2d"),img=new Image();
+    img.onload=()=>{
+      ctx.clearRect(0,0,768,1024);ctx.drawImage(img,view==="back"?768:0,0,768,1024,0,0,768,1024);
+      (fills[selectedModel+"|"+view]||[]).forEach(f=>fillRegion(ctx,f.x,f.y,f.color));
+    };img.src=current().src;
+    canvas.addEventListener("click",e=>{const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*768),y=Math.floor((e.clientY-r.top)/r.height*1024);
+      if(!fills[selectedModel+"|"+view])fills[selectedModel+"|"+view]=[];
+      const list=fills[selectedModel+"|"+view];const test=document.createElement("canvas");test.width=768;test.height=1024;const tctx=test.getContext("2d");tctx.drawImage(canvas,0,0);if(!fillRegion(tctx,x,y,activeColor)){alert("Нажми внутри детали одежды, не на белом фоне или чёрной линии.");return}list.push({x,y,color:activeColor});drawPreview();updateSummary();
+    });
+    frame.append(canvas);
+    if(logoLocal){const logo=el("img","","design-overlay");logo.src=logoLocal;logo.alt="Перемещаемый логотип";logo.style.left=logoPos.x+"%";logo.style.top=logoPos.y+"%";makeDraggable(logo,"logo");frame.append(logo)}
+    if(customText){const word=el("div",customText,"design-word");word.style.left=textPos.x+"%";word.style.top=textPos.y+"%";makeDraggable(word,"text");frame.append(word)}
     preview.append(frame);
   }
   node.append(el("h3","Выберите модель"),picker);
-  MODEL_ARTWORK.forEach(model=>{
-    const b=el("button","","model-choice");b.type="button";
-    b.setAttribute("aria-pressed",String(model.name===selectedModel));
-    const thumb=el("img");thumb.src=model.src;thumb.alt="";
-    b.append(thumb,el("span",model.name));
-    b.onclick=()=>{
-      selectedModel=model.name;
-      picker.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-      drawPreview();updateSummary();
-    };
-    picker.append(b);
-  });
+  MODEL_ARTWORK.forEach(model=>{const b=el("button","","model-choice");b.type="button";b.setAttribute("aria-pressed",String(model.name===selectedModel));const thumb=el("img");thumb.src=model.src;thumb.alt="";b.append(thumb,el("span",model.name));b.onclick=()=>{selectedModel=model.name;picker.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawPreview();updateSummary()};picker.append(b)});
   node.append(el("h3","Предварительный просмотр"));
   const viewButtons=el("div","","sens3d-actions");
-  [["Спереди","front"],["Сзади","back"]].forEach(([label,v])=>{
-    const b=el("button",label,"ghost");b.type="button";
-    b.setAttribute("aria-pressed",String(v===view));
-    b.onclick=()=>{view=v;viewButtons.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawPreview();updateSummary()};
-    viewButtons.append(b);
-  });
-  node.append(viewButtons,preview);
-  const note=el("p","Это точные эскизы, которые вы прислали. Цветовые пожелания записываются в заявку; сами черно-белые линии эскиза не перекрашиваются.","art-note");
-  node.append(note);
-  const attach=el("label","📎 Прикрепить файл · PNG, JPG или WEBP","attach-label"),fileInput=el("input");
-  fileInput.type="file";fileInput.accept="image/png,image/jpeg,image/webp";attach.append(fileInput);
-  fileInput.onchange=()=>{
-    const f=fileInput.files[0];if(!f)return;
-    if(!["image/png","image/jpeg","image/webp"].includes(f.type)){alert("Поддерживаются PNG, JPG и WEBP.");fileInput.value="";return}
-    if(f.size>5*1024*1024){alert("Файл должен быть не больше 5 МБ.");fileInput.value="";return}
-    logoFile=f;if(logoLocal)URL.revokeObjectURL(logoLocal);logoLocal=URL.createObjectURL(f);drawPreview();updateSummary();
-  };
-  const textInput=el("input");textInput.placeholder="Ваша надпись на одежде";textInput.maxLength=35;
-  textInput.oninput=()=>{customText=textInput.value.trim();drawPreview();updateSummary()};
-  const place=el("select");["Грудь","Спина","Рукав"].forEach(x=>place.add(new Option(x,x)));
-  place.onchange=()=>{placement=place.value;drawPreview();updateSummary()};
-  const designFields=el("div","","design-fields"),fieldRow=el("div","","field-row");
-  fieldRow.append(place,textInput);designFields.append(attach,fieldRow);node.append(designFields);
-  const zones=[["Основной цвет","main"],["Рукава","panels"],["Декор / полосы","stripes"],["Брюки","pants"],["Воротник и манжеты","trim"]];
-  function updateSummary(){
-    summary.textContent="Модель: "+selectedModel+"\nВид эскиза: "+(view==="back"?"сзади":"спереди")+"\nРазмещение: "+placement+"\n"+
-      zones.map(z=>z[0]+": "+((palette.find(c=>c[1]===colors[z[1]])||["Свой цвет"])[0])).join("\n")+
-      (customText?"\nНадпись: "+customText:"")+(logoFile?"\nЛоготип: "+logoFile.name:"");
-  }
-  zones.forEach(([label,key])=>{
-    const fs=el("fieldset"),legend=el("legend",label),swatches=el("div","","swatches");fs.append(legend,swatches);
-    palette.forEach(([name,hex])=>{
-      const b=el("button","","dot");b.type="button";b.title=name;b.setAttribute("aria-label",label+": "+name);
-      b.style.background=hex;if(hex==="#f4f4f6")b.style.border="2px solid #aab2c2";
-      b.setAttribute("aria-pressed",String(hex===colors[key]));
-      b.onclick=()=>{colors[key]=hex;swatches.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));updateSummary()};
-      swatches.append(b);
-    });
-    controls.append(fs);
-  });
-  node.append(el("h3","Цветовые пожелания"),controls,summary);
+  [["Спереди","front"],["Сзади","back"]].forEach(([label,v])=>{const b=el("button",label,"ghost");b.type="button";b.setAttribute("aria-pressed",String(v===view));b.onclick=()=>{view=v;viewButtons.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawPreview();updateSummary()};viewButtons.append(b)});
+  node.append(viewButtons,preview,el("p","Выберите цвет, затем нажмите на нужную часть одежды. Каждый замкнутый участок можно перекрасить отдельно. Логотип и надпись можно перетаскивать мышкой.","art-note"));
+  const attach=el("label","📎 Прикрепить логотип · PNG, JPG или WEBP","attach-label"),fileInput=el("input");fileInput.type="file";fileInput.accept="image/png,image/jpeg,image/webp";attach.append(fileInput);
+  fileInput.onchange=()=>{const f=fileInput.files[0];if(!f)return;if(!["image/png","image/jpeg","image/webp"].includes(f.type)){alert("Поддерживаются PNG, JPG и WEBP.");fileInput.value="";return}if(f.size>5*1024*1024){alert("Файл должен быть не больше 5 МБ.");fileInput.value="";return}logoFile=f;if(logoLocal)URL.revokeObjectURL(logoLocal);logoLocal=URL.createObjectURL(f);drawPreview();updateSummary()};
+  const textInput=el("input");textInput.placeholder="Ваша надпись на одежде";textInput.maxLength=35;textInput.oninput=()=>{customText=textInput.value.trim();drawPreview();updateSummary()};
+  const place=el("select");["Грудь","Спина","Рукав"].forEach(x=>place.add(new Option(x,x)));place.onchange=()=>{placement=place.value;updateSummary()};
+  const designFields=el("div","","design-fields"),fieldRow=el("div","","field-row");fieldRow.append(place,textInput);designFields.append(attach,fieldRow);node.append(designFields);
+  const zones=[["Выберите цвет для раскраски","active"]];
+  function updateSummary(){const count=Object.values(fills).reduce((n,a)=>n+a.length,0);summary.textContent="Модель: "+selectedModel+"\nВид: "+(view==="back"?"сзади":"спереди")+"\nАктивный цвет: "+(palette.find(c=>c[1]===activeColor)||["Свой цвет"])[0]+"\nПерекрашенных участков: "+count+"\nРазмещение по заявке: "+placement+(customText?"\nНадпись: "+customText:"")+(logoFile?"\nЛоготип: "+logoFile.name:"")}
+  const fs=el("fieldset"),legend=el("legend","Выбери цвет, затем нажми на одежду"),swatches=el("div","","swatches");fs.append(legend,swatches);
+  palette.forEach(([name,hex])=>{const b=el("button","","dot");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.style.background=hex;if(hex==="#f4f4f6")b.style.border="2px solid #aab2c2";b.setAttribute("aria-pressed",String(hex===activeColor));b.onclick=()=>{activeColor=hex;swatches.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));updateSummary()};swatches.append(b)});
+  const custom=el("input");custom.type="color";custom.value=activeColor;custom.setAttribute("aria-label","Свой цвет");custom.oninput=()=>{activeColor=custom.value;swatches.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));updateSummary()};
+  controls.append(fs,el("label","Свой цвет"),custom);node.append(el("h3","Перекраска одежды"),controls,summary);
   drawPreview();updateSummary();
-  async function designText(){
-    let fileLink="";
-    if(logoFile&&!logoUrl){
-      const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[logoFile.type]||"png";
-      const path="designs/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
-      const {data,error}=await supabaseClient.storage.from(BUCKET).upload(path,logoFile,{contentType:logoFile.type,upsert:false});
-      if(error)throw error;
-      logoUrl=supabaseClient.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;
-    }
-    if(logoUrl)fileLink="\nФайл логотипа: "+logoUrl;
-    return "Модель: "+selectedModel+"\nВид эскиза: "+(view==="back"?"сзади":"спереди")+"\nРазмещение: "+placement+"\n"+
-      zones.map(z=>z[0]+": "+((palette.find(c=>c[1]===colors[z[1]])||["Свой цвет"])[0])).join("\n")+
-      (customText?"\nНадпись: "+customText:"")+(fileLink);
-  }
+  async function designText(){let fileLink="";if(logoFile&&!logoUrl){const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[logoFile.type]||"png";const path="designs/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;const {data,error}=await supabaseClient.storage.from(BUCKET).upload(path,logoFile,{contentType:logoFile.type,upsert:false});if(error)throw error;logoUrl=supabaseClient.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl}if(logoUrl)fileLink="\nФайл логотипа: "+logoUrl;
+    const painted=Object.entries(fills).filter(([k,v])=>v.length).map(([k,v])=>k.replace("|"," — ")+": "+v.length+" участков").join("; ");
+    return "Модель: "+selectedModel+"\nВид эскиза: "+(view==="back"?"сзади":"спереди")+"\nРазмещение: "+placement+"\nЦвет раскраски: "+activeColor+"\nРаскрашенные области: "+(painted||"не выбраны")+(customText?"\nНадпись: "+customText+" (положение "+Math.round(textPos.x)+"%, "+Math.round(textPos.y)+"%)":"")+(logoFile?"\nЛоготип: "+logoFile.name+" (положение "+Math.round(logoPos.x)+"%, "+Math.round(logoPos.y)+"%)":"")+fileLink}
   return {node,text:()=>summary.textContent,designText,model:()=>selectedModel};
 }
 
