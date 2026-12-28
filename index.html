@@ -121,11 +121,11 @@ footer{border-top:1px solid var(--line);color:var(--mute);padding-block:28px;fon
 .model-choice[aria-pressed="true"]{border:2px solid var(--hot);background:var(--card);font-weight:700}
 .model-choice img{width:100%;height:94px;object-fit:contain;background:#fff;border-radius:8px}
 .design-preview{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:10px}
-.art-frame{position:relative;width:min(100%,520px);aspect-ratio:3/4;overflow:hidden;background:#fff}
+.art-sheet-canvas{display:block;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}.art-frame{position:relative;width:min(100%,520px);aspect-ratio:3/4;overflow:hidden;background:#fff}
 .art-sheet{position:absolute;top:0;width:200%;height:100%;max-width:none;object-fit:fill;transition:left .18s ease}
 .art-sheet.front{left:0}.art-sheet.back{left:-100%}
-.design-overlay{position:absolute;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none}
-.design-word{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#142b4b;text-shadow:0 1px 2px #fff;max-width:70%;overflow-wrap:anywhere;text-align:center;pointer-events:none;line-height:1.1}
+.design-overlay{position:absolute;transform:translate(-50%,-50%);object-fit:contain;pointer-events:auto;z-index:2;touch-action:none;cursor:move}
+.design-word{position:absolute;transform:translate(-50%,-50%);font-weight:800;color:#142b4b;text-shadow:0 1px 2px #fff;max-width:70%;overflow-wrap:anywhere;text-align:center;pointer-events:auto;z-index:3;touch-action:none;user-select:none;cursor:move;line-height:1.1}
 .art-note{font-size:13px;color:var(--mute);margin:6px 0 12px}
 .sens3d-actions button[aria-pressed="true"]{border-color:var(--hot);font-weight:700}
 .design-fields{display:grid;gap:10px}.design-fields input[type=range]{display:block;width:100%;margin-top:6px;accent-color:var(--hot)}.design-fields>label{display:grid;gap:5px}
@@ -558,15 +558,43 @@ function combiner(category){
   let selectedModel=MODEL_ARTWORK[0].name,view='front';
   const sides={front:{text:'',placement:'Грудь',textSize:22,textDirection:'horizontal',textX:50,textY:29,logoFile:null,logoUrl:'',logoLocal:'',logoSize:16,logoX:50,logoY:29},back:{text:'',placement:'Спина',textSize:22,textDirection:'horizontal',textX:50,textY:36,logoFile:null,logoUrl:'',logoLocal:'',logoSize:16,logoX:50,logoY:36}};
   const colors={main:'#142b4b',panels:'#142b4b',stripes:'#142b4b',pants:'#142b4b',trim:'#142b4b'};
+  const fills={}; let activeColor='#ff6a13';
   const node=el('div','','kit'),picker=el('div','','model-picker'),preview=el('div','','design-preview');
   const controls=el('div','','kit-colors'),summary=el('div','','kit-summary');
   const current=()=>MODEL_ARTWORK.find(m=>m.name===selectedModel)||MODEL_ARTWORK[0],side=()=>sides[view];
+  function fillRegion(ctx,x,y,color){
+    const w=ctx.canvas.width,h=ctx.canvas.height;
+    if(x<0||y<0||x>=w||y>=h)return false;
+    const image=ctx.getImageData(0,0,w,h),d=image.data,bright=i=>(d[i]+d[i+1]+d[i+2])/3,start=(y*w+x)*4,seed=bright(start);
+    if(seed<185)return false;
+    const seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0,touchesEdge=false;
+    queue[tail++]=y*w+x;seen[y*w+x]=1;
+    while(head<tail){const pos=queue[head++],xx=pos%w,yy=(pos/w)|0,i=pos*4,lum=bright(i);if(lum<185||Math.abs(lum-seed)>95)continue;
+      if(xx===0||yy===0||xx===w-1||yy===h-1)touchesEdge=true;
+      if(xx>0){let n=pos-1;if(!seen[n]){seen[n]=1;queue[tail++]=n}}if(xx<w-1){let n=pos+1;if(!seen[n]){seen[n]=1;queue[tail++]=n}}if(yy>0){let n=pos-w;if(!seen[n]){seen[n]=1;queue[tail++]=n}}if(yy<h-1){let n=pos+w;if(!seen[n]){seen[n]=1;queue[tail++]=n}}
+    }
+    if(touchesEdge||!tail)return false;
+    const rgb=color.match(/[\da-f]{2}/gi).map(v=>parseInt(v,16));
+    for(let j=0;j<tail;j++){const pos=queue[j],i=pos*4,lum=bright(i);if(lum<185||Math.abs(lum-seed)>95)continue;const shade=Math.min(1.08,Math.max(.48,lum/245));d[i]=rgb[0]*shade;d[i+1]=rgb[1]*shade;d[i+2]=rgb[2]*shade;d[i+3]=255}
+    ctx.putImageData(image,0,0);return true;
+  }
+  function makeDraggable(item,kind,d){
+    item.style.pointerEvents='auto';item.style.touchAction='none';item.style.cursor='move';
+    item.addEventListener('pointerdown',e=>{e.preventDefault();item.setPointerCapture(e.pointerId);const rect=preview.querySelector('.art-frame').getBoundingClientRect();
+      const move=ev=>{const x=Math.max(2,Math.min(98,(ev.clientX-rect.left)/rect.width*100)),y=Math.max(2,Math.min(98,(ev.clientY-rect.top)/rect.height*100));if(kind==='logo'){d.logoX=x;d.logoY=y}else{d.textX=x;d.textY=y}item.style.left=x+'%';item.style.top=y+'%';updateSummary()};
+      const stop=()=>{item.removeEventListener('pointermove',move);item.removeEventListener('pointerup',stop);item.removeEventListener('pointercancel',stop)};
+      item.addEventListener('pointermove',move);item.addEventListener('pointerup',stop);item.addEventListener('pointercancel',stop);
+    });
+  }
   function drawPreview(){
     preview.textContent='';const frame=el('div','','art-frame');
-    const img=el('img');img.src=current().src;img.alt=selectedModel+' — '+(view==='back'?'вид сзади':'вид спереди');img.className='art-sheet '+(view==='back'?'back':'front');frame.append(img);
-    const d=side();
-    if(d.logoLocal){const logo=el('img','','design-overlay');logo.src=d.logoLocal;logo.alt='Логотип';logo.style.width=d.logoSize+'%';logo.style.maxWidth='none';logo.style.maxHeight='none';logo.style.left=d.logoX+'%';logo.style.top=d.logoY+'%';frame.append(logo);}
-    if(d.text){const word=el('div',d.text,'design-word');word.style.left=d.textX+'%';word.style.top=d.textY+'%';word.style.fontSize=d.textSize+'px';word.style.maxWidth=d.textDirection==='vertical'?'none':'70%';if(d.textDirection==='vertical'){word.style.writingMode='vertical-rl';word.style.textOrientation='mixed';word.style.maxHeight='70%';}frame.append(word);}
+    const canvas=el('canvas');canvas.className='art-sheet-canvas';canvas.width=768;canvas.height=1024;canvas.setAttribute('aria-label','Нажмите на часть одежды, чтобы изменить её цвет');
+    const ctx=canvas.getContext('2d'),img=new Image();
+    img.onload=()=>{ctx.clearRect(0,0,768,1024);ctx.drawImage(img,view==='back'?768:0,0,768,1024,0,0,768,1024);(fills[selectedModel+'|'+view]||[]).forEach(f=>fillRegion(ctx,f.x,f.y,f.color));};img.src=current().src;
+    canvas.addEventListener('click',e=>{const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*768),y=Math.floor((e.clientY-r.top)/r.height*1024);if(!fills[selectedModel+'|'+view])fills[selectedModel+'|'+view]=[];const test=document.createElement('canvas');test.width=768;test.height=1024;const t=test.getContext('2d');t.drawImage(canvas,0,0);if(!fillRegion(t,x,y,activeColor)){return}fills[selectedModel+'|'+view].push({x,y,color:activeColor});drawPreview();updateSummary()});
+    frame.append(canvas);const d=side();
+    if(d.logoLocal){const logo=el('img','','design-overlay');logo.src=d.logoLocal;logo.alt='Перемещаемый логотип';logo.style.width=d.logoSize+'%';logo.style.maxWidth='none';logo.style.maxHeight='none';logo.style.left=d.logoX+'%';logo.style.top=d.logoY+'%';makeDraggable(logo,'logo',d);frame.append(logo)}
+    if(d.text){const word=el('div',d.text,'design-word');word.style.left=d.textX+'%';word.style.top=d.textY+'%';word.style.fontSize=d.textSize+'px';word.style.maxWidth=d.textDirection==='vertical'?'none':'70%';if(d.textDirection==='vertical'){word.style.writingMode='vertical-rl';word.style.textOrientation='mixed';word.style.maxHeight='70%'}makeDraggable(word,'text',d);frame.append(word)}
     preview.append(frame);
   }
   node.append(el('h3','Выберите модель'),picker);
@@ -589,10 +617,24 @@ function combiner(category){
     editor.append(range('Положение надписи по горизонтали',5,95,d.textX,v=>d.textX=v),range('Положение надписи по вертикали',5,95,d.textY,v=>d.textY=v));
     editor.append(range('Положение логотипа по горизонтали',5,95,d.logoX,v=>d.logoX=v),range('Положение логотипа по вертикали',5,95,d.logoY,v=>d.logoY=v));
   }
-  function updateSummary(){const lines=['Модель: '+selectedModel];for(const [k,label] of [['front','СПЕРЕДИ'],['back','СЗАДИ']]){const d=sides[k];lines.push('\n'+label+':');if(d.text)lines.push('Надпись: '+d.text+' (размер '+d.textSize+' px, '+((d.textDirection||'horizontal')==='vertical'?'вертикально':'горизонтально')+')');if(d.logoFile)lines.push('Логотип: '+d.logoFile.name+' (размер '+d.logoSize+'%)');lines.push('Расположение надписи: '+d.placement)}lines.push('\nЦветовые пожелания:',...zones.map(z=>z[0]+': '+((palette.find(c=>c[1]===colors[z[1]])||['Свой цвет'])[0])));summary.textContent=lines.join('\n')}
+  function updateSummary(){const lines=['Модель: '+selectedModel];for(const [k,label] of [['front','СПЕРЕДИ'],['back','СЗАДИ']]){const d=sides[k];lines.push('\n'+label+':');if(d.text)lines.push('Надпись: '+d.text+' (размер '+d.textSize+' px, '+((d.textDirection||'horizontal')==='vertical'?'вертикально':'горизонтально')+')');if(d.logoFile)lines.push('Логотип: '+d.logoFile.name+' (размер '+d.logoSize+'%)');lines.push('Расположение надписи: '+d.placement)}lines.push('\nЦветовые пожелания:',...zones.map(z=>z[0]+': '+((palette.find(c=>c[1]===colors[z[1]])||['Свой цвет'])[0])));const painted=Object.entries(fills).reduce((n,[k,a])=>n+a.length,0);lines.push('Перекрашено отдельных участков: '+painted);summary.textContent=lines.join('\n')}
+  const paintBox=el('fieldset'),paintLegend=el('legend','Покраска отдельных частей одежды'),paintSwatches=el('div','','swatches');paintBox.append(paintLegend,paintSwatches);
+  palette.forEach(([name,hex])=>{const b=el('button','','dot');b.type='button';b.title=name;b.setAttribute('aria-label','Цвет покраски: '+name);b.style.background=hex;b.setAttribute('aria-pressed',String(hex===activeColor));b.onclick=()=>{activeColor=hex;paintSwatches.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};paintSwatches.append(b)});
+  const ownPaint=el('input');ownPaint.type='color';ownPaint.value=activeColor;ownPaint.oninput=()=>{activeColor=ownPaint.value;paintSwatches.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'))};paintBox.append(el('label','Свой цвет'),ownPaint,el('p','Выбери цвет и нажми прямо на нужную деталь эскиза. Покраска сохраняется отдельно для передней и задней стороны.','art-note'));node.append(paintBox);
+  const exportBtn=el('button','Скачать карточку дизайна','ghost');exportBtn.type='button';exportBtn.onclick=async()=>{try{const out=document.createElement('canvas');out.width=1600;out.height=1120;const c=out.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,out.width,out.height);c.fillStyle='#102746';c.font='bold 34px Arial';c.fillText('SENS SPORTS — '+selectedModel,50,55);
+    for(const [idx,key] of ['front','back'].entries()){const d=sides[key],im=new Image();im.src=current().src;await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad});const part=document.createElement('canvas');part.width=768;part.height=1024;const pc=part.getContext('2d');pc.drawImage(im,key==='back'?768:0,0,768,1024,0,0,768,1024);(fills[selectedModel+'|'+key]||[]).forEach(f=>fillRegion(pc,f.x,f.y,f.color));const ox=35+idx*790;c.drawImage(part,ox,80,735,980);if(d.logoLocal){const li=new Image();li.src=d.logoLocal;await new Promise((ok,bad)=>{li.onload=ok;li.onerror=ok});c.drawImage(li,ox+d.logoX/100*735-70,80+d.logoY/100*980-45,140,90)}if(d.text){c.save();c.fillStyle='#142b4b';c.font='bold '+Math.max(16,d.textSize*1.5)+'px Arial';c.textAlign='center';if(d.textDirection==='vertical'){c.translate(ox+d.textX/100*735,80+d.textY/100*980);c.rotate(Math.PI/2);c.fillText(d.text,0,0)}else c.fillText(d.text,ox+d.textX/100*735,80+d.textY/100*980);c.restore()}c.fillStyle='#102746';c.font='bold 24px Arial';c.fillText(key==='front'?'СПЕРЕДИ':'СЗАДИ',ox+15,1090)}
+    const a=document.createElement('a');a.download='SensSports-design-card.png';a.href=out.toDataURL('image/png');a.click();}catch(err){alert('Не удалось создать карточку: '+err.message)}};node.append(exportBtn);
   renderEditor();drawPreview();updateSummary();
-  async function designText(){let out='Модель: '+selectedModel;for(const [k,label] of [['front','СПЕРЕДИ'],['back','СЗАДИ']]){const d=sides[k];out+='\n\n'+label+':\nРазмещение: '+d.placement;if(d.text)out+='\nНадпись: '+d.text+'\nРазмер надписи: '+d.textSize+' px\nНаправление: '+((d.textDirection||'horizontal')==='vertical'?'вертикально':'горизонтально')+'\nПозиция: '+Math.round(d.textX)+'%, '+Math.round(d.textY)+'%';if(d.logoFile&&!d.logoUrl){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[d.logoFile.type]||'png';const path='designs/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {data,error}=await supabaseClient.storage.from(BUCKET).upload(path,d.logoFile,{contentType:d.logoFile.type,upsert:false});if(error)throw error;d.logoUrl=supabaseClient.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl}if(d.logoUrl)out+='\nЛоготип: '+d.logoUrl+'\nРазмер логотипа: '+d.logoSize+'%'}out+='\n\nЦветовые пожелания:\n'+zones.map(z=>z[0]+': '+((palette.find(c=>c[1]===colors[z[1]])||['Свой цвет'])[0])).join('\n');return out}
-  return {node,text:()=>summary.textContent,designText,model:()=>selectedModel};
+  async function designText(){let out='Модель: '+selectedModel;for(const [k,label] of [['front','СПЕРЕДИ'],['back','СЗАДИ']]){const d=sides[k];out+='\n\n'+label+':\nРазмещение: '+d.placement;if(d.text)out+='\nНадпись: '+d.text+'\nРазмер надписи: '+d.textSize+' px\nНаправление: '+((d.textDirection||'horizontal')==='vertical'?'вертикально':'горизонтально')+'\nПозиция: '+Math.round(d.textX)+'%, '+Math.round(d.textY)+'%';if(d.logoFile&&!d.logoUrl){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[d.logoFile.type]||'png';const path='designs/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {data,error}=await supabaseClient.storage.from(BUCKET).upload(path,d.logoFile,{contentType:d.logoFile.type,upsert:false});if(error)throw error;d.logoUrl=supabaseClient.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl}if(d.logoUrl)out+='\nЛоготип: '+d.logoUrl+'\nРазмер логотипа: '+d.logoSize+'%'}out+='\n\nЦветовые пожелания:\n'+zones.map(z=>z[0]+': '+((palette.find(c=>c[1]===colors[z[1]])||['Свой цвет'])[0])).join('\n');const painted=Object.entries(fills).filter(([k,a])=>a.length).map(([k,a])=>k.replace('|',' — ')+': '+a.length+' отдельных участков').join('\n');if(painted)out+='\n\nПерекрашенные участки:\n'+painted;return out}
+  async function shareCard(message){
+    const out=document.createElement('canvas');out.width=1600;out.height=1120;const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);c.fillStyle='#102746';c.font='bold 34px Arial';c.fillText('SENS SPORTS — '+selectedModel,50,55);
+    for(const [idx,key] of ['front','back'].entries()){const d=sides[key],im=new Image();im.src=current().src;await new Promise((ok,bad)=>{im.onload=ok;im.onerror=bad});const part=document.createElement('canvas');part.width=768;part.height=1024;const pc=part.getContext('2d');pc.drawImage(im,key==='back'?768:0,0,768,1024,0,0,768,1024);(fills[selectedModel+'|'+key]||[]).forEach(f=>fillRegion(pc,f.x,f.y,f.color));const ox=35+idx*790;c.drawImage(part,ox,80,735,980);
+      if(d.logoLocal){const li=new Image();li.src=d.logoLocal;await new Promise(ok=>{li.onload=ok;li.onerror=ok});c.drawImage(li,ox+d.logoX/100*735-70,80+d.logoY/100*980-45,140,90)}
+      if(d.text){c.save();c.fillStyle='#142b4b';c.font='bold '+Math.max(16,d.textSize*1.5)+'px Arial';c.textAlign='center';if(d.textDirection==='vertical'){c.translate(ox+d.textX/100*735,80+d.textY/100*980);c.rotate(Math.PI/2);c.fillText(d.text,0,0)}else c.fillText(d.text,ox+d.textX/100*735,80+d.textY/100*980);c.restore()}c.fillStyle='#102746';c.font='bold 24px Arial';c.fillText(key==='front'?'СПЕРЕДИ':'СЗАДИ',ox+15,1090)}
+    const blob=await new Promise(resolve=>out.toBlob(resolve,'image/png'));if(!blob)throw new Error('Не удалось подготовить изображение');const file=new File([blob],'SensSports-design-card.png',{type:'image/png'});
+    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Дизайн Sens Sports',text:message});return true}return false;
+  }
+  return {node,text:()=>summary.textContent,designText,shareCard,model:()=>selectedModel};
 }
 
 function gallery(p){
@@ -627,7 +669,7 @@ function product(p){
   const add=el("button","Добавить в корзину"),now=el("button","Заказать сразу в WhatsApp","ghost");
   async function getOrderText(){if(!size.value){alert("Пожалуйста, выберите размер.");return null}try{return "Размер: "+size.value+"\n"+await kit.designText()}catch(e){alert("Не удалось загрузить файл дизайна: "+e.message);return null}}
   add.onclick=async()=>{const details=await getOrderText();if(details)addToCart(p,size.value,details)};
-  now.onclick=async()=>{const details=await getOrderText();if(details)wa(`Здравствуйте! Хочу заказать:\nТовар: ${p.name}\nЦена: ${money(p.price)}\n${details}\nID товара: ${p.id}`)};
+  now.onclick=async()=>{const details=await getOrderText();if(!details)return;const message=`Здравствуйте! Хочу заказать:\nТовар: ${p.name}\nЦена: ${money(p.price)}\n${details}\nID товара: ${p.id}`;try{const shared=await kit.shareCard(message);if(!shared){alert('На этом устройстве отправка изображения напрямую не поддерживается. Сначала нажмите «Скачать карточку дизайна», затем прикрепите PNG в WhatsApp.');wa(message)}}catch(e){if(e.name!=='AbortError')alert('Не удалось открыть отправку карточки: '+e.message)}};
   box.append(back,gallery(p),el("h2",p.name),el("p",p.category),el("div",money(p.price),"price"),el("p",p.description||"Качественная спортивная одежда Sens Sports."),size,kit.node,fabricBox,add,now);
 }
 
